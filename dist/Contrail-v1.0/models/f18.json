@@ -1,0 +1,401 @@
+{
+ "id": "f18",
+ "name": "F/A-18E Super Hornet",
+ "nick": "Rhino",
+ "origin": "USA",
+ "dims": {
+  "length": 18.37,
+  "span": 13.36,
+  "height": 4.88
+ },
+ "bounds": {
+  "min": [
+   -6.6809,
+   -1.4835,
+   -10.6
+  ],
+  "max": [
+   6.6809,
+   3.3949,
+   7.77
+  ]
+ },
+ "parts": [
+  {
+   "node": "lef_R",
+   "role": "lef",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -3,
+    34
+   ]
+  },
+  {
+   "node": "tef_R",
+   "role": "flap",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -8,
+    40
+   ]
+  },
+  {
+   "node": "aileron_R",
+   "role": "aileron",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    42
+   ]
+  },
+  {
+   "node": "lef_L",
+   "role": "lef",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -3,
+    34
+   ]
+  },
+  {
+   "node": "tef_L",
+   "role": "flap",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -8,
+    40
+   ]
+  },
+  {
+   "node": "aileron_L",
+   "role": "aileron",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    42
+   ]
+  },
+  {
+   "node": "stab_R",
+   "role": "stab",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -24,
+    10.5
+   ]
+  },
+  {
+   "node": "stab_L",
+   "role": "stab",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -24,
+    10.5
+   ]
+  },
+  {
+   "node": "rudder_R",
+   "role": "rudder",
+   "side": "R",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "rudder_L",
+   "role": "rudder",
+   "side": "L",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "nozzle_R",
+   "role": "nozzle",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "nozzle_L",
+   "role": "nozzle",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "gear_nose",
+   "role": "gear",
+   "side": "C",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_nose_0",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_nose_1",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_R",
+   "role": "gear",
+   "side": "R",
+   "kind": "g",
+   "lim": [
+    0,
+    -95
+   ]
+  },
+  {
+   "node": "door_gear_main_R_0",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_main_R_1",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_L",
+   "role": "gear",
+   "side": "L",
+   "kind": "g",
+   "lim": [
+    0,
+    -95
+   ]
+  },
+  {
+   "node": "door_gear_main_L_0",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_main_L_1",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  }
+ ],
+ "anchors": {
+  "wingtips": [
+   [
+    6.4,
+    0.0,
+    1.86
+   ],
+   [
+    -6.4,
+    0.0,
+    1.86
+   ]
+  ],
+  "exhaust": [
+   {
+    "node": "nozzle_R",
+    "pos": [
+     0.5,
+     0.0,
+     6.75
+    ],
+    "r": 0.44,
+    "local": [
+     0.0,
+     0.0,
+     1.1
+    ]
+   },
+   {
+    "node": "nozzle_L",
+    "pos": [
+     -0.5,
+     0.0,
+     6.75
+    ],
+    "r": 0.44,
+    "local": [
+     0.0,
+     0.0,
+     1.1
+    ]
+   }
+  ],
+  "wheels": [
+   {
+    "node": "gear_nose",
+    "nose": true,
+    "pos": [
+     0.0,
+     -1.49,
+     -5.9
+    ]
+   },
+   {
+    "node": "gear_main_R",
+    "nose": false,
+    "pos": [
+     1.55,
+     -1.49,
+     0.6
+    ]
+   },
+   {
+    "node": "gear_main_L",
+    "nose": false,
+    "pos": [
+     -1.55,
+     -1.49,
+     0.6
+    ]
+   }
+  ],
+  "ground_y": -1.49,
+  "lights": [
+   {
+    "name": "nav_L",
+    "pos": [
+     -1.25,
+     0.05,
+     -2.2
+    ],
+    "color": "light_red"
+   },
+   {
+    "name": "nav_R",
+    "pos": [
+     1.25,
+     0.05,
+     -2.2
+    ],
+    "color": "light_green"
+   }
+  ],
+  "gun": [
+   0.0,
+   0.45,
+   -9.2
+  ],
+  "eye": [
+   0.0,
+   1.09,
+   -5.85
+  ]
+ },
+ "weapons": [
+  {
+   "node": "wpn_aim9_0_R",
+   "kind": "aim9",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim9_0_L",
+   "kind": "aim9",
+   "side": "L"
+  },
+  {
+   "node": "wpn_aim120_1_R",
+   "kind": "aim120",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim120_1_L",
+   "kind": "aim120",
+   "side": "L"
+  },
+  {
+   "node": "wpn_aim120_2_R",
+   "kind": "aim120",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim120_2_L",
+   "kind": "aim120",
+   "side": "L"
+  }
+ ],
+ "perf": {
+  "mass_kg": 21300,
+  "thrust_mil_kn": 124,
+  "thrust_ab_kn": 196,
+  "wing_m2": 46.5,
+  "g_max": 7.5,
+  "aoa_max": 45,
+  "roll_dps": 200,
+  "mach_max": 1.8,
+  "tvc": "none",
+  "est": false
+ },
+ "tris": 13564,
+ "paint": {
+  "name": "USN tactical grey (FS36320 / 36375)",
+  "base": "#90979d",
+  "top": "#6c747b",
+  "top_xw": 1.5,
+  "under": "#a7adb2",
+  "panel": [
+   1.3,
+   0.95,
+   0.8,
+   0.014,
+   0.22
+  ]
+ },
+ "frame": "three: nose -Z, right +X, up +Y; part local X = hinge axis"
+}
