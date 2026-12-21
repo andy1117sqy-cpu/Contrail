@@ -1,0 +1,365 @@
+{
+ "id": "f16",
+ "name": "F-16C Fighting Falcon",
+ "nick": "Viper",
+ "origin": "USA",
+ "dims": {
+  "length": 15.1,
+  "span": 10.06,
+  "height": 4.91
+ },
+ "bounds": {
+  "min": [
+   -5.0309,
+   -1.5942,
+   -8.65
+  ],
+  "max": [
+   5.0309,
+   3.3118,
+   6.45
+  ]
+ },
+ "parts": [
+  {
+   "node": "lef_R",
+   "role": "lef",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -2,
+    25
+   ]
+  },
+  {
+   "node": "flaperon_R",
+   "role": "flaperon",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -21,
+    20
+   ]
+  },
+  {
+   "node": "lef_L",
+   "role": "lef",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -2,
+    25
+   ]
+  },
+  {
+   "node": "flaperon_L",
+   "role": "flaperon",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -21,
+    20
+   ]
+  },
+  {
+   "node": "stab_R",
+   "role": "stab",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "stab_L",
+   "role": "stab",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "rudder",
+   "role": "rudder",
+   "side": "C",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "nozzle",
+   "role": "nozzle",
+   "side": "C",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "speedbrake_up_R",
+   "role": "speedbrake",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -60,
+    0
+   ]
+  },
+  {
+   "node": "speedbrake_up_L",
+   "role": "speedbrake",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -60,
+    0
+   ]
+  },
+  {
+   "node": "speedbrake_dn_R",
+   "role": "speedbrake",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    0,
+    60
+   ]
+  },
+  {
+   "node": "speedbrake_dn_L",
+   "role": "speedbrake",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    0,
+    60
+   ]
+  },
+  {
+   "node": "gear_nose",
+   "role": "gear",
+   "side": "C",
+   "kind": "g",
+   "lim": [
+    0,
+    -95
+   ]
+  },
+  {
+   "node": "door_gear_nose_0",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_nose_1",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_R",
+   "role": "gear",
+   "side": "R",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_R",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_L",
+   "role": "gear",
+   "side": "L",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_L",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  }
+ ],
+ "anchors": {
+  "wingtips": [
+   [
+    4.72,
+    -0.05,
+    2.842
+   ],
+   [
+    -4.72,
+    -0.05,
+    2.842
+   ]
+  ],
+  "exhaust": [
+   {
+    "node": "nozzle",
+    "pos": [
+     0.0,
+     0.0,
+     6.45
+    ],
+    "r": 0.46,
+    "local": [
+     0.0,
+     0.0,
+     1.25
+    ]
+   }
+  ],
+  "wheels": [
+   {
+    "node": "gear_nose",
+    "nose": true,
+    "pos": [
+     0.0,
+     -1.6,
+     -2.98
+    ]
+   },
+   {
+    "node": "gear_main_R",
+    "nose": false,
+    "pos": [
+     1.18,
+     -1.6,
+     0.8
+    ]
+   },
+   {
+    "node": "gear_main_L",
+    "nose": false,
+    "pos": [
+     -1.18,
+     -1.6,
+     0.8
+    ]
+   }
+  ],
+  "ground_y": -1.6,
+  "lights": [
+   {
+    "name": "nav_L",
+    "pos": [
+     -1.0,
+     -0.06,
+     -1.8
+    ],
+    "color": "light_red"
+   },
+   {
+    "name": "nav_R",
+    "pos": [
+     1.0,
+     -0.06,
+     -1.8
+    ],
+    "color": "light_green"
+   },
+   {
+    "name": "tail",
+    "pos": [
+     0.0,
+     3.25,
+     4.5
+    ],
+    "color": "light_white"
+   }
+  ],
+  "gun": [
+   -0.62,
+   0.38,
+   -3.2
+  ],
+  "eye": [
+   0.0,
+   1.07,
+   -4.45
+  ]
+ },
+ "weapons": [
+  {
+   "node": "wpn_aim9_0_R",
+   "kind": "aim9",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim9_0_L",
+   "kind": "aim9",
+   "side": "L"
+  },
+  {
+   "node": "wpn_aim120_1_R",
+   "kind": "aim120",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim120_1_L",
+   "kind": "aim120",
+   "side": "L"
+  }
+ ],
+ "perf": {
+  "mass_kg": 12000,
+  "thrust_mil_kn": 76,
+  "thrust_ab_kn": 129,
+  "wing_m2": 27.9,
+  "g_max": 9.0,
+  "aoa_max": 25,
+  "roll_dps": 300,
+  "mach_max": 2.05,
+  "tvc": "none",
+  "est": false
+ },
+ "tris": 12018,
+ "paint": {
+  "name": "USAF two-tone grey (FS36118 / 36270 / 36375)",
+  "base": "#868d94",
+  "top": "#5f666d",
+  "top_xw": 0.85,
+  "under": "#a9afb4",
+  "panel": [
+   1.3,
+   0.95,
+   0.8,
+   0.014,
+   0.22
+  ]
+ },
+ "frame": "three: nose -Z, right +X, up +Y; part local X = hinge axis"
+}

@@ -1,0 +1,407 @@
+{
+ "id": "f15",
+ "name": "F-15C Eagle",
+ "nick": "Eagle",
+ "origin": "USA",
+ "dims": {
+  "length": 19.5,
+  "span": 13.14,
+  "height": 5.69
+ },
+ "bounds": {
+  "min": [
+   -6.57,
+   -2.3125,
+   -10.6
+  ],
+  "max": [
+   6.57,
+   3.3808,
+   8.9
+  ]
+ },
+ "parts": [
+  {
+   "node": "flap_R",
+   "role": "flap",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    0,
+    30
+   ]
+  },
+  {
+   "node": "aileron_R",
+   "role": "aileron",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -20,
+    20
+   ]
+  },
+  {
+   "node": "flap_L",
+   "role": "flap",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    0,
+    30
+   ]
+  },
+  {
+   "node": "aileron_L",
+   "role": "aileron",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -20,
+    20
+   ]
+  },
+  {
+   "node": "stab_R",
+   "role": "stab",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -29,
+    15
+   ]
+  },
+  {
+   "node": "stab_L",
+   "role": "stab",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -29,
+    15
+   ]
+  },
+  {
+   "node": "rudder_R",
+   "role": "rudder",
+   "side": "R",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "rudder_L",
+   "role": "rudder",
+   "side": "L",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "nozzle_R",
+   "role": "nozzle",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "nozzle_L",
+   "role": "nozzle",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "speedbrake",
+   "role": "speedbrake",
+   "side": "C",
+   "kind": "h",
+   "lim": [
+    -45,
+    0
+   ]
+  },
+  {
+   "node": "gear_nose",
+   "role": "gear",
+   "side": "C",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_nose_0",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_nose_1",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_R",
+   "role": "gear",
+   "side": "R",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_main_R_0",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_main_R_1",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_L",
+   "role": "gear",
+   "side": "L",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_main_L_0",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_main_L_1",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  }
+ ],
+ "anchors": {
+  "wingtips": [
+   [
+    6.5692,
+    0.0336,
+    3.79
+   ],
+   [
+    -6.5692,
+    0.0336,
+    3.79
+   ]
+  ],
+  "exhaust": [
+   {
+    "node": "nozzle_R",
+    "pos": [
+     0.62,
+     0.0,
+     8.35
+    ],
+    "r": 0.5,
+    "local": [
+     0.0,
+     0.0,
+     1.2
+    ]
+   },
+   {
+    "node": "nozzle_L",
+    "pos": [
+     -0.62,
+     0.0,
+     8.35
+    ],
+    "r": 0.5,
+    "local": [
+     0.0,
+     0.0,
+     1.2
+    ]
+   }
+  ],
+  "wheels": [
+   {
+    "node": "gear_nose",
+    "nose": true,
+    "pos": [
+     0.0,
+     -2.32,
+     -5.82
+    ]
+   },
+   {
+    "node": "gear_main_R",
+    "nose": false,
+    "pos": [
+     1.37,
+     -2.32,
+     0.65
+    ]
+   },
+   {
+    "node": "gear_main_L",
+    "nose": false,
+    "pos": [
+     -1.37,
+     -2.32,
+     0.65
+    ]
+   }
+  ],
+  "ground_y": -2.32,
+  "lights": [
+   {
+    "name": "nav_L",
+    "pos": [
+     -6.45,
+     0.04,
+     2.4
+    ],
+    "color": "light_red"
+   },
+   {
+    "name": "nav_R",
+    "pos": [
+     6.45,
+     0.04,
+     2.4
+    ],
+    "color": "light_green"
+   },
+   {
+    "name": "tail",
+    "pos": [
+     1.55,
+     3.3,
+     5.8
+    ],
+    "color": "light_white"
+   }
+  ],
+  "gun": [
+   1.55,
+   0.45,
+   -2.0
+  ],
+  "eye": [
+   0.0,
+   1.14,
+   -5.95
+  ]
+ },
+ "weapons": [
+  {
+   "node": "wpn_aim9_0_R",
+   "kind": "aim9",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim9_0_L",
+   "kind": "aim9",
+   "side": "L"
+  },
+  {
+   "node": "wpn_aim120_1_R",
+   "kind": "aim120",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim120_1_L",
+   "kind": "aim120",
+   "side": "L"
+  },
+  {
+   "node": "wpn_aim120_2_R",
+   "kind": "aim120",
+   "side": "R"
+  },
+  {
+   "node": "wpn_aim120_2_L",
+   "kind": "aim120",
+   "side": "L"
+  }
+ ],
+ "perf": {
+  "mass_kg": 20200,
+  "thrust_mil_kn": 130,
+  "thrust_ab_kn": 212,
+  "wing_m2": 56.5,
+  "g_max": 9.0,
+  "aoa_max": 30,
+  "roll_dps": 260,
+  "mach_max": 2.5,
+  "tvc": "none",
+  "est": false
+ },
+ "tris": 14750,
+ "paint": {
+  "name": "Mod Eagle (FS36176 / 36251)",
+  "base": "#8a97a3",
+  "patches": [
+   [
+    "#67737f",
+    0.42,
+    0.5,
+    0.53,
+    1.7
+   ]
+  ],
+  "under": "#98a4ae",
+  "panel": [
+   1.3,
+   0.95,
+   0.8,
+   0.014,
+   0.22
+  ]
+ },
+ "frame": "three: nose -Z, right +X, up +Y; part local X = hinge axis"
+}
