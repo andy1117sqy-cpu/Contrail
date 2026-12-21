@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrail · Showcase</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: rgba(13, 18, 25, 0.86); --line: rgba(160, 190, 220, 0.14); --text: #d8e2ec; --dim: #8796a6;
+    --amber: #f2a93b; --cyan: #5fd2ff; --green: #7dff9b; --red: #ff5a4d;
+    --font: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; gap: 28px; padding: 0 22px;
+           background: linear-gradient(180deg, rgba(6,9,13,.92), rgba(6,9,13,.55)); border-bottom: 1px solid var(--line); z-index: 10; }
+  .logo { font-weight: 700; letter-spacing: .32em; font-size: 19px; }
+  .logo b { color: var(--amber); font-weight: 700; }
+  .logo small { letter-spacing: .18em; color: var(--dim); font-size: 11px; margin-left: 10px; font-weight: 400; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: 1px solid transparent; color: var(--dim); font: 600 13px var(--font); letter-spacing: .2em;
+               padding: 8px 16px; cursor: pointer; text-transform: uppercase; }
+  nav button.on { color: var(--text); border-color: var(--line); background: rgba(95,210,255,.06); box-shadow: inset 0 -2px 0 var(--amber); }
+  nav button:hover { color: var(--text); }
+  .stage { position: fixed; inset: 54px 0 0 0; pointer-events: none; }
+  .stage > * { pointer-events: auto; }
+  .hidden { display: none !important; }
+  .panel { background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); }
+  h3 { margin: 0 0 10px; font-size: 11px; letter-spacing: .28em; color: var(--dim); font-weight: 600; text-transform: uppercase; }
+
+  /* hangar */
+  #roster { position: absolute; left: 18px; top: 18px; width: 240px; padding: 14px; }
+  #roster .jet { display: grid; grid-template-columns: 1fr auto; padding: 9px 10px; margin: 2px 0; cursor: pointer; border-left: 2px solid transparent; }
+  #roster .jet:hover { background: rgba(255,255,255,.04); }
+  #roster .jet.on { border-left-color: var(--amber); background: rgba(242,169,59,.08); }
+  #roster .jet .n { font-size: 15px; font-weight: 600; }
+  #roster .jet .o { font-size: 11px; color: var(--dim); letter-spacing: .12em; align-self: center; }
+  #roster .jet .k { grid-column: 1 / -1; font-size: 11px; color: var(--dim); letter-spacing: .08em; }
+  #spec { position: absolute; right: 18px; top: 18px; width: 330px; padding: 16px; max-height: calc(100% - 36px); overflow: auto; }
+  #spec .title { font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+  #spec .sub { color: var(--dim); font-size: 12px; letter-spacing: .14em; margin: 2px 0 14px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 16px; }
+  .stats div { background: #0e141b; padding: 7px 9px; }
+  .stats span { display: block; font-size: 10px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .stats b { font: 600 15px var(--mono); color: var(--text); }
+  .stats b i { font-style: normal; color: var(--dim); font-size: 11px; margin-left: 3px; }
+  .row { display: grid; grid-template-columns: 84px 1fr 46px; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .row label { color: var(--dim); letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+  .row output { font: 12px var(--mono); text-align: right; color: var(--cyan); }
+  input[type=range] { width: 100%; accent-color: var(--amber); }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+  .btn { background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text); font: 600 11px var(--font); letter-spacing: .14em;
+         padding: 7px 10px; cursor: pointer; text-transform: uppercase; }
+  .btn:hover { border-color: rgba(242,169,59,.5); }
+  .btn.on { background: rgba(242,169,59,.16); border-color: var(--amber); color: #ffe3b6; }
+  #surf { font: 11px var(--mono); color: var(--dim); columns: 2; column-gap: 14px; }
+  #sLiv .btn { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 10px; }
+  #sLiv .btn i { width: 18px; height: 12px; display: block; border: 1px solid rgba(255,255,255,.25); }
+  #surf div { display: flex; justify-content: space-between; break-inside: avoid; }
+  #surf div b { color: var(--green); font-weight: 400; }
+  .note { font-size: 11px; color: var(--dim); line-height: 1.5; margin-top: 10px; }
+  #views { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px; display: flex; gap: 6px; }
+
+  /* flight */
+  #hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--mono); color: var(--green); text-shadow: 0 0 6px rgba(0,0,0,.8); }
+  #hud .tape { position: absolute; top: 50%; transform: translateY(-50%); padding: 10px 14px; border: 1px solid rgba(125,255,155,.4); min-width: 120px; }
+  #hud .tape.l { left: 8%; } #hud .tape.r { right: 8%; text-align: right; }
+  #hud .big { font-size: 28px; } #hud .lbl { font-size: 11px; color: rgba(125,255,155,.65); letter-spacing: .2em; }
+  #hud .man { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font: 600 15px var(--font); letter-spacing: .4em;
+              color: var(--amber); text-transform: uppercase; padding: 6px 18px; border: 1px solid rgba(242,169,59,.45); background: rgba(10,10,10,.35); }
+  #hud .bot { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); display: flex; gap: 26px; font-size: 14px; }
+  #hud .bot span { color: rgba(125,255,155,.65); font-size: 11px; margin-right: 6px; letter-spacing: .15em; }
+  #hud .ab { color: var(--amber); }
+  #fbar { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 12px; display: flex; gap: 14px; align-items: center; }
+  #fbar select { background: #0e141b; color: var(--text); border: 1px solid var(--line); font: 13px var(--font); padding: 6px 8px; }
+  #fbar .sep { width: 1px; height: 24px; background: var(--line); }
+
+  /* atlas */
+  #atlas { position: absolute; inset: 0; overflow: auto; padding: 30px 34px; background: radial-gradient(ellipse at 30% 0%, #16202c, #0a0d12 70%); }
+  #atlas .head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 22px; }
+  #atlas .head h2 { margin: 0; font-size: 26px; letter-spacing: .3em; font-weight: 700; }
+  #atlas .head p { margin: 0; color: var(--dim); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 22px; }
+  .card { position: relative; border: 1px solid var(--line); background: #0d1218; overflow: hidden; }
+  .card .img { aspect-ratio: 16 / 9; background-size: cover; background-position: center; position: relative; }
+  .card .img .mini { position: absolute; right: 12px; bottom: 12px; width: 120px; height: 120px; border: 1px solid rgba(255,255,255,.35);
+                     background-size: cover; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+  .card .img .base { position: absolute; width: 8px; height: 8px; border: 2px solid var(--amber); border-radius: 50%; transform: translate(-50%, -50%); }
+  .card .body { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; }
+  .card .name { font-size: 20px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .card .blurb { grid-column: 1 / 2; color: var(--dim); font-size: 13px; line-height: 1.5; }
+  .card .facts { grid-column: 1 / -1; display: flex; gap: 18px; font: 12px var(--mono); color: var(--cyan); margin-top: 4px; flex-wrap: wrap; }
+  .card .facts span { color: var(--dim); margin-right: 5px; }
+  .card .fly { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(6,9,13,.82); z-index: 20; font: 600 13px var(--font);
+             letter-spacing: .4em; color: var(--dim); text-transform: uppercase; }
+  #loading.hidden { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<header>
+  <div class="logo">CONT<b>R</b>AIL <small>SHOWCASE · PHASE 3</small></div>
+  <nav>
+    <button data-tab="hangar" class="on">Hangar</button>
+    <button data-tab="flight">Flight demo</button>
+    <button data-tab="atlas">Atlas</button>
+  </nav>
+  <a href="game.html" style="margin-left:auto;color:#1a1206;background:var(--amber);padding:8px 18px;font:600 13px var(--font);letter-spacing:.2em;text-decoration:none">PLAY ›</a>
+</header>
+
+<div class="stage" id="tab-hangar">
+  <div id="roster" class="panel"><h3>Roster</h3><div id="rosterList"></div></div>
+  <div id="spec" class="panel">
+    <div class="title" id="sTitle">—</div>
+    <div class="sub" id="sSub">—</div>
+    <div class="stats" id="sStats"></div>
+    <h3>Livery</h3>
+    <div class="btns" id="sLiv"></div>
+    <h3>Motion rig</h3>
+    <div class="btns">
+      <button class="btn on" id="bExercise">Auto exercise</button>
+      <button class="btn on" id="bGear">Gear down</button>
+      <button class="btn on" id="bLoad">Loadout</button>
+      <button class="btn" id="bTurn">Turntable</button>
+    </div>
+    <div class="row"><label>Pitch</label><input type="range" id="iPitch" min="-100" max="100" value="0"><output id="oPitch">0</output></div>
+    <div class="row"><label>Roll</label><input type="range" id="iRoll" min="-100" max="100" value="0"><output id="oRoll">0</output></div>
+    <div class="row"><label>Yaw</label><input type="range" id="iYaw" min="-100" max="100" value="0"><output id="oYaw">0</output></div>
+    <div class="row"><label>Throttle</label><input type="range" id="iThr" min="0" max="120" value="60"><output id="oThr">60</output></div>
+    <div class="row"><label>AoA °</label><input type="range" id="iAoa" min="0" max="35" value="4"><output id="oAoa">4</output></div>
+    <div class="row"><label>Flaps</label><input type="range" id="iFlap" min="0" max="100" value="0"><output id="oFlap">0</output></div>
+    <div class="row"><label>Spd brake</label><input type="range" id="iBrake" min="0" max="100" value="0"><output id="oBrake">0</output></div>
+    <h3 style="margin-top:14px">Surface deflection (°)</h3>
+    <div id="surf"></div>
+    <div class="note">Throttle above 100 lights the afterburner. Every control surface turns about its own hinge line, driven
+      by the same mixer the game will use: stabilators combine pitch and roll, flaperons droop with flaps, leading-edge
+      flaps follow AoA, and TVC nozzles follow pitch.</div>
+  </div>
+  <div id="views" class="panel">
+    <button class="btn" data-view="34">3/4</button><button class="btn" data-view="top">Top</button>
+    <button class="btn" data-view="side">Side</button><button class="btn" data-view="rear">Nozzles</button>
+    <button class="btn" data-view="root">Wing root</button><button class="btn" data-view="gear">Gear</button>
+    <button class="btn" data-view="cockpit">Cockpit</button>
+  </div>
+</div>
+
+<div class="stage hidden" id="tab-flight">
+  <div id="hud">
+    <div class="man" id="hMan">—</div>
+    <div class="tape l"><div class="lbl">KCAS</div><div class="big" id="hSpd">0</div><div id="hMach">M 0.00</div></div>
+    <div class="tape r"><div class="lbl">ALT FT</div><div class="big" id="hAlt">0</div><div id="hAgl">AGL 0</div></div>
+    <div class="bot"><div><span>G</span><b id="hG">1.0</b></div><div><span>AOA</span><b id="hAoa">0</b></div>
+      <div><span>HDG</span><b id="hHdg">000</b></div><div><span>THR</span><b id="hThr">0</b></div><div class="ab" id="hAb"></div></div>
+  </div>
+  <div id="fbar" class="panel">
+    <select id="fJet"></select><select id="fMap"></select>
+    <div class="sep"></div>
+    <button class="btn on" data-cam="chase">Chase</button><button class="btn" data-cam="orbit">Orbit</button>
+    <button class="btn" data-cam="flyby">Fly-by</button><button class="btn" data-cam="cockpit">Cockpit</button>
+    <div class="sep"></div>
+    <button class="btn on" id="fSmoke">Smoke</button><button class="btn" id="fSkip">Next maneuver</button>
+    <button class="btn" id="fSlow">½ speed</button>
+  </div>
+</div>
+
+<div class="stage hidden" id="tab-atlas">
+  <div id="atlas">
+    <div class="head"><h2>ATLAS</h2><p>Four 48 × 48 km theatres: eroded heightmaps with an auto-sited airbase on each.</p></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<div id="loading">Loading</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
