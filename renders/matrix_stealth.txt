@@ -1,0 +1,12 @@
+﻿{"a":"f22","b":"su27","win":1,"loss":4,"draw":1,"t":53}
+{"a":"j20","b":"su27","win":1,"loss":5,"draw":0,"t":48}
+{"a":"f22","b":"f16","win":1,"loss":3,"draw":2,"t":117}
+{"a":"f35","b":"f16","win":4,"loss":0,"draw":2,"t":89}
+{"a":"f16","b":"su27","win":2,"loss":3,"draw":1,"t":59}
+
+matchup        W-L-D   avg s
+f22 vs su27    1-4-1   53
+j20 vs su27    1-5-0   48
+f22 vs f16     1-3-2   117
+f35 vs f16     4-0-2   89
+f16 vs su27    2-3-1   59

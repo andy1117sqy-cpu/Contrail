@@ -1,0 +1,4 @@
+﻿{"a":"f22","b":"su27","win":5,"loss":7,"draw":0,"t":90}
+
+matchup        W-L-D   avg s
+f22 vs su27    5-7-0   90
