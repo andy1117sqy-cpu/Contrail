@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrail</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg: #0b0f14; --panel: rgba(12, 17, 24, 0.9); --line: rgba(160, 190, 220, 0.16); --text: #d8e2ec; --dim: #8796a6;
+          --amber: #f2a93b; --cyan: #5fd2ff; --green: #7dff9b; --red: #ff5a4d;
+          --font: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif; --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; user-select: none; }
+  canvas#gl, canvas#hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas#hud { pointer-events: none; }
+  .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 8, 12, .78); z-index: 5; }
+  .hidden { display: none !important; }
+  .btn { background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text); font: 600 12px var(--font); letter-spacing: .16em;
+         padding: 10px 16px; cursor: pointer; text-transform: uppercase; }
+  .btn:hover { border-color: rgba(242,169,59,.6); }
+  .btn.on { background: rgba(242,169,59,.16); border-color: var(--amber); color: #ffe3b6; }
+  .btn.go { background: var(--amber); color: #1a1206; border-color: var(--amber); font-size: 15px; padding: 14px 30px; }
+  h3 { margin: 0 0 12px; font-size: 11px; letter-spacing: .3em; color: var(--dim); font-weight: 600; text-transform: uppercase; }
+
+  /* menu */
+  #menu { background: radial-gradient(ellipse at 20% 0%, #182433, #080b10 70%); display: block; place-items: normal; overflow: auto; }
+  #menu .wrap { max-width: 1420px; margin: 0 auto; padding: 28px 34px 40px; }
+  #menu .top { display: flex; align-items: baseline; gap: 22px; margin-bottom: 26px; }
+  #menu .logo { font-weight: 700; letter-spacing: .38em; font-size: 30px; }
+  #menu .logo b { color: var(--amber); }
+  #menu .top p { color: var(--dim); margin: 0; }
+  #menu .top a { margin-left: auto; color: var(--dim); font-size: 12px; letter-spacing: .2em; text-decoration: none; text-transform: uppercase; }
+  .jets { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 26px; }
+  .jets .j { border: 1px solid var(--line); background: #0d1218; cursor: pointer; overflow: hidden; }
+  .jets .j .im { aspect-ratio: 16/10; background-size: cover; background-position: 55% 55%; }
+  .jets .j .t { padding: 8px 10px; } .jets .j .t b { display: block; font-size: 14px; } .jets .j .t span { font-size: 11px; color: var(--dim); letter-spacing: .1em; }
+  .jets .j.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+  .maps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 26px; }
+  .maps .m { border: 1px solid var(--line); cursor: pointer; overflow: hidden; background: #0d1218; }
+  .maps .m .im { aspect-ratio: 16/9; background-size: cover; background-position: center; }
+  .maps .m .t { padding: 8px 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; }
+  .maps .m.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+  .launch { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+  .launch .grp { display: flex; gap: 6px; align-items: center; }
+  .launch .grp label { color: var(--dim); font-size: 11px; letter-spacing: .2em; margin-right: 6px; text-transform: uppercase; }
+  #jinfo { font: 12px var(--mono); color: var(--cyan); margin: -14px 0 22px; }
+  .liv { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+  .liv .l { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #0d1218; padding: 6px 12px 6px 6px; cursor: pointer; }
+  .liv .l i { width: 34px; height: 22px; display: block; border: 1px solid rgba(255,255,255,.2); }
+  .liv .l b { font-size: 12px; letter-spacing: .08em; font-weight: 600; }
+  .liv .l.on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+  select { background: #0e141b; color: var(--text); border: 1px solid var(--line); font: 13px var(--font); padding: 8px 10px; }
+  #result .card { text-align: center; min-width: 520px; }
+  #records { font-size: 12px; color: var(--dim); line-height: 1.7; margin: -8px 0 20px 52px; }
+  #records b { color: var(--cyan); font: 600 12px var(--mono); }
+  #records h3 { display: inline; margin: 0 10px 0 0; }
+  #menu .wrap { position: relative; }
+  #result .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; font: 600 20px var(--mono); }
+  #result .stats span { display: block; font: 11px var(--font); letter-spacing: .2em; color: var(--dim); }
+
+  /* pause / help */
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 26px 30px; min-width: 460px; }
+  .card h2 { margin: 0 0 18px; letter-spacing: .3em; font-size: 20px; }
+  .keys { display: grid; grid-template-columns: 120px 1fr; gap: 6px 16px; font-size: 13px; margin-bottom: 18px; }
+  .keys b { font: 600 12px var(--mono); color: var(--amber); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .set { display: grid; grid-template-columns: 140px 1fr 50px; gap: 10px; align-items: center; font-size: 12px; color: var(--dim); margin: 8px 0; }
+  input[type=range] { accent-color: var(--amber); }
+  #crash { background: rgba(40, 6, 4, .45); }
+  #crash .card { text-align: center; border-color: rgba(255,90,77,.5); }
+  #crash h2 { color: var(--red); }
+  #toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); font: 600 14px var(--font); letter-spacing: .25em; color: var(--green);
+           text-transform: uppercase; text-shadow: 0 0 8px #000; z-index: 4; transition: opacity .4s; }
+  #clickme { position: fixed; bottom: 22%; left: 50%; transform: translateX(-50%); font: 600 13px var(--font); letter-spacing: .3em; color: var(--amber);
+             text-transform: uppercase; z-index: 4; text-shadow: 0 0 8px #000; }
+  #loading { z-index: 9; font: 600 13px var(--font); letter-spacing: .4em; color: var(--dim); text-transform: uppercase; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="toast"></div>
+<div id="clickme" class="hidden">Click to take the controls</div>
+
+<div id="menu" class="overlay">
+  <div class="wrap">
+    <div class="top"><div class="logo">CONT<b>R</b>AIL</div><p>Air combat · v1.0</p><a href="showcase.html">Showcase ›</a></div>
+    <div class="launch" style="margin-bottom:8px"><div class="grp"><label>Mode</label>
+      <button class="btn" data-mode="dogfight">Dogfight</button><button class="btn" data-mode="survival">Survival</button>
+      <button class="btn" data-mode="intercept">Intercept</button><button class="btn" data-mode="canyon">Canyon Run</button>
+      <button class="btn" data-mode="landing">Landing</button><button class="btn" data-mode="free">Free flight</button></div></div>
+    <div id="mblurb" style="color:var(--dim);font-size:13px;margin:0 0 20px 52px"></div>
+    <div id="records"></div>
+    <h3>Aircraft</h3><div class="jets" id="jets"></div><div id="jinfo"></div>
+    <h3>Livery</h3><div class="liv" id="livs"></div>
+    <h3>Theatre</h3><div class="maps" id="maps"></div>
+    <div id="dogset">
+      <h3>Opposition</h3>
+      <div class="launch" style="margin-bottom:12px">
+        <div class="grp"><label>Enemy</label><select id="enemyJet"></select></div>
+        <div class="grp" id="cntGrp"><label>Count</label><button class="btn" data-cnt="1">1</button><button class="btn" data-cnt="2">2</button>
+          <button class="btn" data-cnt="3">3</button><button class="btn" data-cnt="4">4</button></div>
+        <div class="grp"><label>Wingman</label><button class="btn" data-wing="0">None</button><button class="btn" data-wing="1">One</button></div>
+      </div>
+      <div class="launch" style="margin-bottom:6px"><div class="grp"><label>Difficulty</label><span id="diffs"></span></div></div>
+      <div id="dblurb" style="color:var(--dim);font-size:13px;margin:4px 0 24px"></div>
+    </div>
+    <div class="launch">
+      <div class="grp" id="spawnGrp"><label>Start</label><button class="btn on" data-spawn="runway">Runway</button><button class="btn" data-spawn="air">Airborne</button></div>
+      <div class="grp"><label>Loadout</label><button class="btn on" data-load="1">Missiles</button><button class="btn" data-load="0">Guns only</button></div>
+      <div class="grp"><label>Time</label><button class="btn on" data-tod="day">Day</button><button class="btn" data-tod="dusk">Golden hour</button></div>
+      <button class="btn go" id="go">Take off ›</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden"><div class="card">
+  <h2>PAUSED</h2>
+  <div class="set"><span>Mouse aim</span><button class="btn on" id="pMouse">On</button><span></span></div>
+  <div class="set"><span>Mouse sensitivity</span><input type="range" id="pSens" min="5" max="60" value="22"><span id="pSensV">22</span></div>
+  <div class="set"><span>Invert mouse Y</span><button class="btn" id="pInv">Off</button><span></span></div>
+  <div class="set"><span>Sound</span><input type="range" id="pVol" min="0" max="100" value="60"><span id="pVolV">60</span></div>
+  <div class="set"><span>Voice callouts</span><button class="btn on" id="pVoice">On</button><span></span></div>
+  <div class="set"><span>Bloom</span><button class="btn on" id="pBloom">On</button><span></span></div>
+  <div class="set"><span>Clouds</span><span><button class="btn" data-cl="0">Off</button> <button class="btn on" data-cl="1">Normal</button> <button class="btn" data-cl="1.8">Dense</button></span><span></span></div>
+  <div class="set"><span>Post-processing</span><span><button class="btn on" data-q="high">High</button> <button class="btn" data-q="low">Off (fast)</button></span><span></span></div>
+  <div style="font-size:11px;color:var(--dim)">Cloud density applies at the next sortie.</div>
+  <div class="row"><button class="btn go" id="pResume">Resume</button><button class="btn" id="pRespawn">Respawn</button>
+    <button class="btn" id="pHelp">Controls</button><button class="btn" id="pMenu">Main menu</button></div>
+</div></div>
+
+<div id="help" class="overlay hidden"><div class="card"><h2>CONTROLS</h2><div class="keys" id="keys"></div>
+  <div style="color:var(--dim);font-size:12px;line-height:1.6;max-width:560px">Mouse aim: move the mouse and the jet banks and pulls toward the
+  circle. Any W/A/S/D input takes over that axis. Guns: put the boresight cross on the lead ring and hold the left button.
+  IR missiles: put the reticle on an enemy until the growl turns into a steady tone, then right-click. Radar missiles (R to
+  select): lock with T, fire from 5–25 km. Missile warning: beam the missile (turn it to your 3 or 9 o'clock) and pump flares (X).</div>
+  <div class="row"><button class="btn go" id="hClose">Close</button></div></div></div>
+
+<div id="crash" class="overlay hidden"><div class="card"><h2>CRASHED</h2><div id="crashWhy" style="margin-bottom:18px;color:var(--dim)"></div>
+  <div class="row" style="justify-content:center"><button class="btn go" id="cRespawn">Respawn (Enter)</button><button class="btn" id="cMenu">Main menu</button></div></div></div>
+
+<div id="result" class="overlay hidden"><div class="card"><h2 id="rTitle">WAVE CLEARED</h2><div id="rSub" style="color:var(--dim)"></div>
+  <div class="stats" id="rStats"></div>
+  <div class="row" style="justify-content:center"><button class="btn go" id="rNext">Next wave ›</button><button class="btn" id="rMenu">Main menu</button></div></div></div>
+
+<div id="loading" class="overlay hidden">Loading</div>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
