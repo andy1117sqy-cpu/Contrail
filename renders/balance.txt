@@ -1,0 +1,4 @@
+﻿{"diff":"recruit","win":7,"loss":0,"draw":1,"t":75,"redL":4,"redH":2,"bluL":11,"bluH":5,"gunR":0,"gunB":0}
+{"diff":"regular","win":4,"loss":2,"draw":2,"t":71,"redL":2,"redH":2,"bluL":9,"bluH":4,"gunR":0,"gunB":0}
+{"diff":"veteran","win":0,"loss":8,"draw":0,"t":54,"redL":14,"redH":7,"bluL":5,"bluH":0,"gunR":0,"gunB":0}
+{"diff":"ace","win":1,"loss":6,"draw":1,"t":63,"redL":16,"redH":5,"bluL":4,"bluH":1,"gunR":0,"gunB":0}
