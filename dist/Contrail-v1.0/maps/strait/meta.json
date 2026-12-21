@@ -1,0 +1,30 @@
+{
+ "id": "strait",
+ "name": "Jade Strait",
+ "blurb": "Green archipelago split by a deep-water strait. Islands for masking, open sea for long shots.",
+ "size": 48000,
+ "n": 1024,
+ "hmin": -1409.8,
+ "hmax": 1252.67,
+ "water": 0.0,
+ "sun": {
+  "elev": 42,
+  "az": 135
+ },
+ "fog": {
+  "color": "#a9c4d8",
+  "density": 4.5e-05
+ },
+ "sky": "#7fa8d1",
+ "biome": "temperate",
+ "airbase": {
+  "x": 13513.2,
+  "z": 5912.0,
+  "y": 375.6,
+  "heading": 90.0,
+  "length": 3200.0,
+  "width": 60.0,
+  "ori": "EW"
+ },
+ "frame": "three: x east, z south, row 0 north; height uint16 LE"
+}
