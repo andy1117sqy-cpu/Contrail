@@ -1,0 +1,353 @@
+{
+ "id": "f22",
+ "name": "F-22A Raptor",
+ "nick": "Raptor",
+ "origin": "USA",
+ "dims": {
+  "length": 18.94,
+  "span": 13.59,
+  "height": 5.09
+ },
+ "bounds": {
+  "min": [
+   -6.7936,
+   -1.8025,
+   -10.2
+  ],
+  "max": [
+   6.7936,
+   3.29,
+   8.74
+  ]
+ },
+ "parts": [
+  {
+   "node": "flaperon_R",
+   "role": "flaperon",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -35,
+    20
+   ]
+  },
+  {
+   "node": "lef_R",
+   "role": "lef",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -3,
+    35
+   ]
+  },
+  {
+   "node": "aileron_R",
+   "role": "aileron",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "flaperon_L",
+   "role": "flaperon",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -35,
+    20
+   ]
+  },
+  {
+   "node": "lef_L",
+   "role": "lef",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -3,
+    35
+   ]
+  },
+  {
+   "node": "aileron_L",
+   "role": "aileron",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "stab_R",
+   "role": "stab",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "stab_L",
+   "role": "stab",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "rudder_R",
+   "role": "rudder",
+   "side": "R",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "rudder_L",
+   "role": "rudder",
+   "side": "L",
+   "kind": "v",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "nozzle_R",
+   "role": "nozzle",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -20,
+    20
+   ],
+   "shape": "2d"
+  },
+  {
+   "node": "nozzle_L",
+   "role": "nozzle",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -20,
+    20
+   ],
+   "shape": "2d"
+  },
+  {
+   "node": "gear_nose",
+   "role": "gear",
+   "side": "C",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_nose_0",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_nose_1",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_R",
+   "role": "gear",
+   "side": "R",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_R",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_L",
+   "role": "gear",
+   "side": "L",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_L",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  }
+ ],
+ "anchors": {
+  "wingtips": [
+   [
+    6.7918,
+    -0.3891,
+    3.75
+   ],
+   [
+    -6.7918,
+    -0.3891,
+    3.75
+   ]
+  ],
+  "exhaust": [
+   {
+    "node": "nozzle_R",
+    "pos": [
+     0.62,
+     -0.02,
+     8.05
+    ],
+    "r": 0.41,
+    "local": [
+     0.0,
+     0.0,
+     1.3
+    ]
+   },
+   {
+    "node": "nozzle_L",
+    "pos": [
+     -0.62,
+     -0.02,
+     8.05
+    ],
+    "r": 0.41,
+    "local": [
+     0.0,
+     0.0,
+     1.3
+    ]
+   }
+  ],
+  "wheels": [
+   {
+    "node": "gear_nose",
+    "nose": true,
+    "pos": [
+     0.0,
+     -1.81,
+     -5.75
+    ]
+   },
+   {
+    "node": "gear_main_R",
+    "nose": false,
+    "pos": [
+     1.64,
+     -1.81,
+     1.1
+    ]
+   },
+   {
+    "node": "gear_main_L",
+    "nose": false,
+    "pos": [
+     -1.64,
+     -1.81,
+     1.1
+    ]
+   }
+  ],
+  "ground_y": -1.81,
+  "lights": [
+   {
+    "name": "nav_L",
+    "pos": [
+     -6.72,
+     -0.39,
+     3.5
+    ],
+    "color": "light_red"
+   },
+   {
+    "name": "nav_R",
+    "pos": [
+     6.72,
+     -0.39,
+     3.5
+    ],
+    "color": "light_green"
+   }
+  ],
+  "gun": [
+   1.5,
+   0.25,
+   -3.2
+  ],
+  "eye": [
+   0.0,
+   1.15,
+   -5.9
+  ]
+ },
+ "weapons": [],
+ "perf": {
+  "mass_kg": 29000,
+  "thrust_mil_kn": 232,
+  "thrust_ab_kn": 312,
+  "wing_m2": 78.0,
+  "g_max": 9.0,
+  "aoa_max": 60,
+  "roll_dps": 240,
+  "mach_max": 2.25,
+  "tvc": "pitch",
+  "est": false
+ },
+ "tris": 9474,
+ "paint": {
+  "name": "Have Glass two-tone splinter",
+  "base": "#8a9096",
+  "splinter": [
+   "#6b7278",
+   0.9,
+   0.42
+  ],
+  "under": "#949a9f",
+  "panel": [
+   1.5,
+   1.2,
+   0.9,
+   0.01,
+   0.14
+  ]
+ },
+ "frame": "three: nose -Z, right +X, up +Y; part local X = hinge axis"
+}

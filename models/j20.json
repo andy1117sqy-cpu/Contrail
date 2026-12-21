@@ -1,0 +1,357 @@
+{
+ "id": "j20",
+ "name": "J-20 Mighty Dragon",
+ "nick": "Weilong",
+ "origin": "China",
+ "dims": {
+  "length": 20.6,
+  "span": 13.1,
+  "height": 4.45
+ },
+ "bounds": {
+  "min": [
+   -6.55,
+   -1.7525,
+   -12.0
+  ],
+  "max": [
+   6.55,
+   2.6983,
+   8.6
+  ]
+ },
+ "parts": [
+  {
+   "node": "canard_R",
+   "role": "canard",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "canard_L",
+   "role": "canard",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -30,
+    30
+   ]
+  },
+  {
+   "node": "lef_R",
+   "role": "lef",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -3,
+    30
+   ]
+  },
+  {
+   "node": "flaperon_R",
+   "role": "flaperon",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "aileron_R",
+   "role": "aileron",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "lef_L",
+   "role": "lef",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -3,
+    30
+   ]
+  },
+  {
+   "node": "flaperon_L",
+   "role": "flaperon",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "aileron_L",
+   "role": "aileron",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "fin_R",
+   "role": "rudder",
+   "side": "R",
+   "kind": "v",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "fin_L",
+   "role": "rudder",
+   "side": "L",
+   "kind": "v",
+   "lim": [
+    -25,
+    25
+   ]
+  },
+  {
+   "node": "nozzle_R",
+   "role": "nozzle",
+   "side": "R",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "nozzle_L",
+   "role": "nozzle",
+   "side": "L",
+   "kind": "h",
+   "lim": [
+    0,
+    0
+   ],
+   "shape": "round"
+  },
+  {
+   "node": "gear_nose",
+   "role": "gear",
+   "side": "C",
+   "kind": "g",
+   "lim": [
+    0,
+    95
+   ]
+  },
+  {
+   "node": "door_gear_nose_0",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "door_gear_nose_1",
+   "role": "door",
+   "side": "C",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_R",
+   "role": "gear",
+   "side": "R",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_R",
+   "role": "door",
+   "side": "R",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  },
+  {
+   "node": "gear_main_L",
+   "role": "gear",
+   "side": "L",
+   "kind": "g",
+   "lim": [
+    0,
+    92
+   ]
+  },
+  {
+   "node": "door_gear_main_L",
+   "role": "door",
+   "side": "L",
+   "kind": "d",
+   "lim": [
+    0,
+    88
+   ]
+  }
+ ],
+ "anchors": {
+  "wingtips": [
+   [
+    6.5431,
+    -0.3117,
+    3.88
+   ],
+   [
+    -6.5431,
+    -0.3117,
+    3.88
+   ]
+  ],
+  "exhaust": [
+   {
+    "node": "nozzle_R",
+    "pos": [
+     0.6,
+     0.0,
+     7.9
+    ],
+    "r": 0.5,
+    "local": [
+     0.0,
+     0.0,
+     1.25
+    ]
+   },
+   {
+    "node": "nozzle_L",
+    "pos": [
+     -0.6,
+     0.0,
+     7.9
+    ],
+    "r": 0.5,
+    "local": [
+     0.0,
+     0.0,
+     1.25
+    ]
+   }
+  ],
+  "wheels": [
+   {
+    "node": "gear_nose",
+    "nose": true,
+    "pos": [
+     0.0,
+     -1.76,
+     -6.92
+    ]
+   },
+   {
+    "node": "gear_main_R",
+    "nose": false,
+    "pos": [
+     1.54,
+     -1.76,
+     0.6
+    ]
+   },
+   {
+    "node": "gear_main_L",
+    "nose": false,
+    "pos": [
+     -1.54,
+     -1.76,
+     0.6
+    ]
+   }
+  ],
+  "ground_y": -1.76,
+  "lights": [
+   {
+    "name": "nav_L",
+    "pos": [
+     -6.5,
+     -0.33,
+     3.6
+    ],
+    "color": "light_red"
+   },
+   {
+    "name": "nav_R",
+    "pos": [
+     6.5,
+     -0.33,
+     3.6
+    ],
+    "color": "light_green"
+   }
+  ],
+  "gun": [
+   1.4,
+   0.3,
+   -5.0
+  ],
+  "eye": [
+   0.0,
+   1.18,
+   -6.85
+  ]
+ },
+ "weapons": [],
+ "perf": {
+  "mass_kg": 25000,
+  "thrust_mil_kn": 170,
+  "thrust_ab_kn": 284,
+  "wing_m2": 73.0,
+  "g_max": 9.0,
+  "aoa_max": 45,
+  "roll_dps": 230,
+  "mach_max": 2.0,
+  "tvc": "none",
+  "est": true
+ },
+ "tris": 11156,
+ "paint": {
+  "name": "PLAAF dark grey",
+  "base": "#5e666c",
+  "patches": [
+   [
+    "#737b81",
+    0.55,
+    0.56,
+    0.6,
+    4.4
+   ]
+  ],
+  "under": "#6c7379",
+  "panel": [
+   1.5,
+   1.2,
+   0.9,
+   0.01,
+   0.14
+  ]
+ },
+ "frame": "three: nose -Z, right +X, up +Y; part local X = hinge axis"
+}
