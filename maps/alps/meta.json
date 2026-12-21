@@ -1,0 +1,30 @@
+{
+ "id": "alps",
+ "name": "Iron Alps",
+ "blurb": "Snow peaks past 4,000 m, glacial valleys and lakes. Terrain masking at its best.",
+ "size": 48000,
+ "n": 1024,
+ "hmin": 614.52,
+ "hmax": 4954.93,
+ "water": 640.0,
+ "sun": {
+  "elev": 30,
+  "az": 160
+ },
+ "fog": {
+  "color": "#b9c9db",
+  "density": 3e-05
+ },
+ "sky": "#6f9bd0",
+ "biome": "alpine",
+ "airbase": {
+  "x": 6475.1,
+  "z": 5349.0,
+  "y": 709.0,
+  "heading": 90.0,
+  "length": 3200.0,
+  "width": 60.0,
+  "ori": "EW"
+ },
+ "frame": "three: x east, z south, row 0 north; height uint16 LE"
+}
