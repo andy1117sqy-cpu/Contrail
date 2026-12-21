@@ -1,0 +1,26 @@
+[
+ {
+  "id": "strait",
+  "name": "Jade Strait",
+  "blurb": "Green archipelago split by a deep-water strait. Islands for masking, open sea for long shots.",
+  "biome": "temperate"
+ },
+ {
+  "id": "mesa",
+  "name": "Red Mesa",
+  "blurb": "High desert plateau cut by twisting river canyons. Fly the canyon floor below radar.",
+  "biome": "desert"
+ },
+ {
+  "id": "alps",
+  "name": "Iron Alps",
+  "blurb": "Snow peaks past 4,000 m, glacial valleys and lakes. Terrain masking at its best.",
+  "biome": "alpine"
+ },
+ {
+  "id": "fjord",
+  "name": "Frost Fjords",
+  "blurb": "Sheer-walled fjords open onto a cold northern sea under low polar sun.",
+  "biome": "arctic"
+ }
+]
