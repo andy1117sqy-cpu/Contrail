@@ -115,9 +115,9 @@ export class Particles {
   explosion(p, size = 1, vel = null) {
     const base = vel ? vel.clone().multiplyScalar(0.3) : new THREE.Vector3();
     const R = () => new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5).normalize();
-    for (let i = 0; i < 26 * size; i++) this.add('fire', p, R().multiplyScalar(20 + Math.random() * 70 * size).add(base), (6 + Math.random() * 10) * size, 0.6 + Math.random() * 0.7, [1, 0.55 + Math.random() * 0.3, 0.2], 2.2, 2.5);
-    for (let i = 0; i < 6; i++) this.add('fire', p, base, 26 * size, 0.25 + i * 0.03, [1, 0.9, 0.7], 1.8, 1);       // flash
-    for (let i = 0; i < 22 * size; i++) this.add('smoke', p, R().multiplyScalar(8 + Math.random() * 30 * size).add(base), (8 + Math.random() * 8) * size, 4 + Math.random() * 4, [0.16, 0.15, 0.14], 3.5, 1.4, 4, 0.85);
+    for (let i = 0; i < 34 * size; i++) this.add('fire', p, R().multiplyScalar(22 + Math.random() * 82 * size).add(base), (7 + Math.random() * 12) * size, 0.65 + Math.random() * 0.8, [1, 0.52 + Math.random() * 0.35, 0.16], 2.4, 2.4);
+    for (let i = 0; i < 8; i++) this.add('fire', p, base, 32 * size, 0.22 + i * 0.03, [1, 0.92, 0.72], 1.9, 1);       // flash
+    for (let i = 0; i < 26 * size; i++) this.add('smoke', p, R().multiplyScalar(8 + Math.random() * 32 * size).add(base), (9 + Math.random() * 10) * size, 4.2 + Math.random() * 4.2, [0.18, 0.16, 0.15], 3.6, 1.35, 4.2, 0.88);
     for (let i = 0; i < 10 * size; i++) {          // debris chunks with smoking trails
       const m = new THREE.Mesh(this.debrisGeo, this.debrisMat); m.position.copy(p);
       this.scene.add(m);
@@ -269,7 +269,7 @@ export class AeroFX {
     // shock-collar condensation: a narrow band around Mach 0.99, in moist air, thinning with altitude
     const cone = clamp(1 - Math.abs(o.mach - 0.99) / 0.045, 0, 1) * humidity * smooth(9000, 3500, fm.pos.y);
     this.coneMat.uniforms.uI.value += (cone * 0.8 - this.coneMat.uniforms.uI.value) * Math.min(1, dt * 10);
-    if (this.light) this.light.intensity = ab * 160;
+    if (this.light) this.light.intensity = ab * 220;
   }
 }
 
@@ -313,7 +313,7 @@ export class PostFX {
     this.renderer = renderer;
     this.composer = new EffectComposer(renderer);
     this.render = new RenderPass(scene, camera);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.4, 0.95);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.36, 0.42, 0.93);
     this.post = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uBlack: { value: 0 }, uRed: { value: 0 }, uHit: { value: 0 }, uTime: { value: 0 },
       uCloud: { value: 0 }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uSunVis: { value: 0 }, uAspect: { value: 1 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',

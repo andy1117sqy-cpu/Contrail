@@ -94,7 +94,7 @@ export class World {
           vec3 wN = normalize(cross(dFdx(vWP), dFdy(vWP)));
           float steep = 1.0 - smoothstep(0.55, 0.85, abs(wN.y));
           float d1 = vn(vWP.xz / 23.0), d2 = vn(vWP.xz / 4.7), d3 = vn(vWP.xz / 140.0);
-          diffuseColor.rgb *= 0.8 + 0.2 * d1 + 0.12 * (d2 - 0.5) + 0.18 * (d3 - 0.5);
+          diffuseColor.rgb *= 0.82 + 0.21 * d1 + 0.13 * (d2 - 0.5) + 0.19 * (d3 - 0.5);
           if (uBiome == 1) {                                          // desert: strata colour + varnish streaks on walls
             float yy = vWP.y + vn(vWP.xz / 80.0) * 6.0;
             float thick = vn(vec2(yy / 11.0, 0.5)), thin = vn(vec2(yy / 2.3, 3.7)), tone = vn(vec2(yy / 37.0, 9.1));
@@ -152,11 +152,11 @@ export class World {
     // sky dome
     this.sky = makeSky(meta, sunDir);
     this.group.add(this.sky);
-    this.sun = new THREE.DirectionalLight(this.tod === 'dusk' ? 0xffb070 : 0xfff1dc, this.tod === 'dusk' ? 2.6 : 3.2);
+    this.sun = new THREE.DirectionalLight(this.tod === 'dusk' ? 0xffb070 : 0xfff1dc, this.tod === 'dusk' ? 2.7 : 3.28);
     this.sun.position.copy(sunDir).multiplyScalar(5000);
-    this.hemi = new THREE.HemisphereLight(new THREE.Color(meta.sky), avg, this.tod === 'dusk' ? 0.55 : 0.9);
+    this.hemi = new THREE.HemisphereLight(new THREE.Color(meta.sky), avg, this.tod === 'dusk' ? 0.57 : 0.92);
     this.group.add(this.sun, this.sun.target, this.hemi);
-    this.fog = new THREE.FogExp2(this.fogColor, meta.fog.density * 0.85);
+    this.fog = new THREE.FogExp2(this.fogColor, meta.fog.density * 0.82);
   }
 
   // 3D runway strip (asphalt, threshold bars, designators, centreline, touchdown zone, edge lights)
@@ -236,14 +236,17 @@ function makeSky(meta, sunDir) {
   const geo = new THREE.SphereGeometry(150000, 48, 24);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uZen: { value: new THREE.Color(meta.sky).multiplyScalar(0.75) }, uHor: { value: new THREE.Color(meta.fog.color) },
-                uSun: { value: sunDir.clone() } },
+    uniforms: { uZen: { value: new THREE.Color(meta.sky).multiplyScalar(0.72) }, uHor: { value: new THREE.Color(meta.fog.color) },
+                uSun: { value: sunDir.clone() }, uDusk: { value: meta.sun.elev < 12 ? 1 : 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 uZen, uHor, uSun; varying vec3 vD;
+    fragmentShader: `uniform vec3 uZen, uHor, uSun; uniform float uDusk; varying vec3 vD;
       void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.0);
-        vec3 c = mix(uHor, uZen, pow(smoothstep(0.0, 0.6, h), 0.7));   // below the horizon: exactly the fog colour
+        vec3 hor = mix(uHor, vec3(1.0, 0.78, 0.52), uDusk * 0.16);
+        vec3 c = mix(hor, uZen, pow(smoothstep(0.0, 0.6, h), 0.7));   // below the horizon: exactly the fog colour
+        float haze = pow(1.0 - h, 4.2);
+        c += vec3(1.0, 0.86, 0.62) * haze * uDusk * 0.08;
         float s = max(dot(d, normalize(uSun)), 0.0);
-        c += vec3(1.0, 0.85, 0.6) * (pow(s, 900.0) * 8.0 + pow(s, 12.0) * 0.25);
+        c += vec3(1.0, 0.85, 0.6) * (pow(s, 1000.0) * 9.0 + pow(s, 14.0) * 0.26);
         gl_FragColor = vec4(c, 1.0); }`,
   });
   const m = new THREE.Mesh(geo, mat);

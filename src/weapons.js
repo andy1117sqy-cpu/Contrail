@@ -123,13 +123,14 @@ export class Combat {
     const p = ent.fm.pos.clone().addScaledVector(u, -1.2).addScaledVector(f, 1);
     const mesh = new THREE.Mesh(MISSILE_GEO, MISSILE_MAT);
     const flame = new THREE.Mesh(SPHERE, additive(0xffb060, 0.95)); flame.scale.set(0.25, 0.25, 0.9); flame.position.z = 1.9; mesh.add(flame);
-    const ribbon = new Ribbon(260, 0.45, 0xdedede, 0.55, 3.5);
+    const ribbon = new Ribbon(300, 0.95, 0xf0ece4, 0.82, 4.6);
     this.scene.add(mesh, ribbon.mesh);
     const m = { type, spec, owner: ent, target, p, v: ent.fm.vel.clone().addScaledVector(f, 25), t: 0, mesh, flame, ribbon, lost: false,
                 name: a.name, lastRib: -1, seekerActive: type === 'ir', decoy: null,
                 supported: true, unsupT: 0, track: { p: target.fm.pos.clone(), v: target.fm.vel.clone(), t: this.game.t } };
     this.missiles.push(m);
-    for (let i = 0; i < 6; i++) this.game.parts.add('smoke', p, ent.fm.vel.clone().multiplyScalar(0.5), 2.5, 1.5, [0.8, 0.8, 0.8], 3, 2, 0, 0.6);
+    for (let i = 0; i < 10; i++) this.game.parts.add('smoke', p, ent.fm.vel.clone().multiplyScalar(0.5), 3.1, 1.8, [0.86, 0.84, 0.8], 3.2, 2, 0, 0.7);
+    this.game.parts.add('fire', p, ent.fm.vel.clone().multiplyScalar(0.4), 4.5, 0.18, [1, 0.7, 0.3], 1.6, 1);
     target.threats.add(m);
     this.log({ ev: 'launch', type, team: ent.team, d: Math.round(target.fm.pos.distanceTo(ent.fm.pos)) });
     this.game.onLaunch?.(m);
@@ -149,10 +150,12 @@ export class Combat {
     ent.arm.flares -= 2; ent.arm.flareCd = 0.35;
     const { u, r } = ent.fm.axes();
     for (const s of [-1, 1]) {
-      const mesh = new THREE.Mesh(SPHERE, additive(0xfff0c0, 1)); mesh.scale.setScalar(1.4);
+      const mesh = new THREE.Mesh(SPHERE, additive(0xfff4d0, 1)); mesh.scale.setScalar(2.1);
       const v = ent.fm.vel.clone().multiplyScalar(0.7).addScaledVector(r, s * 25).addScaledVector(u, -20);
       const f = { p: ent.fm.pos.clone(), v, t: 0, mesh, owner: ent };
       this.flares.push(f); this.scene.add(mesh);
+      this.game.parts.add('fire', f.p, v, 3.6, 0.7, [1, 0.82, 0.38], 1.5, 1.1);
+      this.game.parts.add('smoke', f.p, v.clone().multiplyScalar(0.4), 2.2, 1.4, [0.75, 0.72, 0.66], 2.8, 1.6, 0.4, 0.55);
     }
     // each live missile homing on this jet gets a chance to be decoyed / chaffed off
     for (const m of ent.threats) {
@@ -220,8 +223,9 @@ export class Combat {
     // flares
     for (const f of this.flares) {
       f.t += dt; f.v.multiplyScalar(1 - 1.2 * dt); f.v.y -= G * 0.6 * dt; f.p.addScaledVector(f.v, dt);
-      f.mesh.position.copy(f.p); f.mesh.scale.setScalar(1.6 * (1 - f.t / 4) + 0.2);
+      f.mesh.position.copy(f.p); f.mesh.scale.setScalar(2.3 * (1 - f.t / 4) + 0.35);
       f.mesh.material.opacity = 1 - f.t / 4;
+      if (f.t < 1.6 && Math.random() < 0.45) this.game.parts.add('fire', f.p, f.v.clone().multiplyScalar(0.15), 2.4, 0.22, [1, 0.78, 0.32], 1.3, 1.4);
     }
     this.flares = this.flares.filter(f => { if (f.t > 4) { this.scene.remove(f.mesh); return false; } return true; });
     for (const e of ents) if (e.arm) e.arm.flareCd = Math.max(0, e.arm.flareCd - dt);
@@ -295,7 +299,10 @@ export class Combat {
     m.p.addScaledVector(m.v, dt);
     m.mesh.position.copy(m.p); m.mesh.lookAt(m.p.clone().sub(m.v));
     m.flame.visible = m.t < s.burn;
-    if (m.t - m.lastRib > 0.05) { m.ribbon.push(m.p, m.t < s.burn + 1.5 ? 1 : 0.4, this.game.t); m.lastRib = m.t; }
+    if (m.t - m.lastRib > 0.045) {
+      m.ribbon.push(m.p, m.t < s.burn + 1.5 ? 1 : 0.45, this.game.t); m.lastRib = m.t;
+      if (m.t < s.burn + 2.2) this.game.parts.add('smoke', m.p, m.v.clone().multiplyScalar(0.04), 2.4 + m.t * 0.15, 1.6, [0.82, 0.8, 0.76], 2.8, 1.5, 0.2, 0.42);
+    }
     if (m.t > s.tof || (m.t > s.burn + 1 && V < 220) || m.p.y < env.ground(m.p.x, m.p.z)) { if (m.p.y < env.ground(m.p.x, m.p.z) + 5) this.explode(m.p, 0.5); m.dead = true; }
   }
 
