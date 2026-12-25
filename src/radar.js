@@ -110,8 +110,8 @@ export function drawRadarScope(g, cx, cy, R, P, G) {
   // sweeping scan line
   const sw = Math.sin(now * 2.2) * GIMBAL;
   g.strokeStyle = 'rgba(125,255,155,.35)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.sin(sw) * R, cy - Math.cos(sw) * R); g.stroke();
-  g.fillStyle = 'rgba(125,255,155,.8)'; g.font = '600 10px Consolas, monospace';
-  g.fillText(`${radar.name}  ${Math.round(scale / 1000)} km`, cx - R * 0.87, cy + 13);
+  g.fillStyle = 'rgba(125,255,155,.95)'; g.font = '700 12px Consolas, monospace';
+  g.fillText(`${radar.name}  ${Math.round(scale / 1000)} km`, cx - R * 0.87, cy + 14);
   // launch-zone tick for the selected radar missile against the locked target
   const toXY = (p) => {
     const v = p.clone().sub(fm.pos); const brg = Math.atan2(v.x, -v.z) - hdg; const d = Math.hypot(v.x, v.z);
@@ -130,7 +130,7 @@ export function drawRadarScope(g, cx, cy, R, P, G) {
     // velocity stub in the scope frame
     const vh = Math.atan2(o.fm.vel.x, -o.fm.vel.z) - hdg;
     g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + Math.sin(vh) * 12, s.y - Math.cos(vh) * 12); g.stroke();
-    g.font = '10px Consolas, monospace'; g.fillText(String(Math.round(o.fm.pos.y * FT / 1000)), s.x + 7, s.y + 10);
+    g.font = '700 12px Consolas, monospace'; g.fillText(String(Math.round(o.fm.pos.y * FT / 1000)), s.x + 7, s.y + 11);
   };
   if (G.ptarget?.alive) draw(G.ptarget, true);
   for (const o of P.radar?.contacts.keys() || []) draw(o, true);
@@ -148,7 +148,7 @@ export function drawRadarScope(g, cx, cy, R, P, G) {
       const inside = t?.alive && t.fm.pos.distanceTo(fm.pos) < rmax;
       g.strokeStyle = inside ? 'rgba(255,90,77,.85)' : 'rgba(242,169,59,.7)'; g.setLineDash([4, 4]);
       g.beginPath(); g.arc(cx, cy, rr, -Math.PI / 2 - GIMBAL, -Math.PI / 2 + GIMBAL); g.stroke(); g.setLineDash([]);
-      g.fillStyle = g.strokeStyle; g.font = '9px Consolas, monospace';
+      g.fillStyle = g.strokeStyle; g.font = '700 11px Consolas, monospace';
       g.fillText('RMAX', cx + Math.sin(GIMBAL) * rr + 3, cy - Math.cos(GIMBAL) * rr);
     }
   }
@@ -159,7 +159,7 @@ export function drawRadarScope(g, cx, cy, R, P, G) {
     const tgo = m.target ? m.p.distanceTo(m.target.fm.pos) / Math.max(m.v.length() + 50, 200) : 0;
     const txt = m.seekerActive ? `${m.name}  PITBULL` : m.spec.sarh ? `${m.name}  SARH ${m.supported ? 'TRK' : 'NO TRK'} ${Math.round(tgo)}s`
       : `${m.name}  ${m.supported ? 'DL' : 'INERTIAL'}  ACT ${Math.max(0, Math.round((m.p.distanceTo(m.target?.fm.pos || m.p) - m.spec.active) / Math.max(m.v.length(), 200)))}s`;
-    g.fillStyle = m.seekerActive ? '#7dff9b' : m.supported ? '#f2a93b' : '#ff5a4d'; g.font = '600 10px Consolas, monospace';
+    g.fillStyle = m.seekerActive ? '#7dff9b' : m.supported ? '#f2a93b' : '#ff5a4d'; g.font = '700 12px Consolas, monospace';
     g.fillText(txt, cx - R * 0.87, cy + 26 + row * 12); row++;
     if (row > 3) break;
   }
@@ -174,7 +174,7 @@ export function drawRWR(g, cx, cy, r, P, now) {
   g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.stroke();
   g.strokeStyle = 'rgba(125,255,155,.25)'; g.beginPath(); g.arc(cx, cy, r * 0.5, 0, Math.PI * 2); g.stroke();
   g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx, cy - r + 6); g.stroke();
-  g.font = '700 11px Consolas, monospace'; g.textAlign = 'center';
+  g.font = '800 13px Consolas, monospace'; g.textAlign = 'center';
   const blink = (now * 4 % 1) < 0.55;
   for (const [src, w] of P.rwr || []) {
     const v = w.p.clone().sub(P.fm.pos), brg = Math.atan2(v.x, -v.z) - hdg;
@@ -196,7 +196,7 @@ export function drawRWR(g, cx, cy, r, P, now) {
     const v = m.p.clone().sub(P.fm.pos), brg = Math.atan2(v.x, -v.z) - hdg;
     g.fillStyle = '#ff5a4d'; g.beginPath(); g.arc(cx + Math.sin(brg) * r * 0.36, cy - Math.cos(brg) * r * 0.36, 5, 0, Math.PI * 2); g.fill();
   }
-  g.fillStyle = 'rgba(125,255,155,.75)'; g.font = '600 9px Consolas, monospace'; g.fillText('RWR', cx, cy + r + 12);
+  g.fillStyle = 'rgba(125,255,155,.9)'; g.font = '700 11px Consolas, monospace'; g.fillText('RWR', cx, cy + r + 13);
   g.restore();
 }
 

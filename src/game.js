@@ -110,15 +110,15 @@ $('keys').innerHTML = BINDINGS.map(([k, v]) => `<b>${k}</b><span>${v}</span>`).j
 const ctl = new Controls(canvas);
 const G = { scene: new THREE.Scene(), world: null, ents: [], player: null, running: false, paused: false, cam: 'chase', t: 0,
             camPos: new THREE.Vector3(), crashT: 0, maxG: 0, bot: null, wave: 0, waveState: 'none', feed: [], hitMark: 0,
-            ptarget: null, ir: { tgt: null, t: 0, locked: false }, score: { kills: 0, deaths: 0, t0: 0 } };
+            ptarget: null, ir: { tgt: null, t: 0, locked: false }, score: { kills: 0, deaths: 0, t0: 0 }, unlockPauseGuard: 0 };
 G.diff = DIFFICULTY[S.diff];
 // altitude hold looks ahead along the flight path and raises the held altitude over rising terrain
 ctl.groundAhead = (fm) => { let m = -1e9; for (let s = 1; s <= 15; s += 1) { const q = fm.pos.clone().addScaledVector(fm.vel, s); m = Math.max(m, G.world.ground(q.x, q.z)); } return m; };
 // ...and within the next 4 s: a wall there means a maximum-performance climb
 ctl.groundNear = (fm) => { let m = -1e9; for (let s = 0.5; s <= 4; s += 0.5) { const q = fm.pos.clone().addScaledVector(fm.vel, s); m = Math.max(m, G.world.ground(q.x, q.z)); } return m; };
 G.diffFor = (ent) => ent?.isPlayer || ent?.team === 'blue' ? { missileSkill: 1 } : G.diff;
-G.vort = [new Ribbon(110, 0.14, 0xffffff, 0.7), new Ribbon(110, 0.14, 0xffffff, 0.7)];
-G.con = [new Ribbon(500, 0.9, 0xffffff, 0.55, 2.5), new Ribbon(500, 0.9, 0xffffff, 0.55, 2.5)];
+G.vort = [new Ribbon(130, 0.22, 0xffffff, 0.86), new Ribbon(130, 0.22, 0xffffff, 0.86)];
+G.con = [new Ribbon(520, 1.15, 0xffffff, 0.72, 2.8), new Ribbon(520, 1.15, 0xffffff, 0.72, 2.8)];
 for (const r of [...G.vort, ...G.con]) G.scene.add(r.mesh);
 G.combat = new Combat(G.scene, G);
 G.sensors = new Sensors(G);
@@ -176,6 +176,7 @@ async function startSortie() {
   G.player = await makeEnt(S.jet, 'blue', S.livery, true, storesFor());
   G.ents = [G.player];
   G.wave = 0; G.waveState = 'none'; G.score = { kills: 0, deaths: 0, t0: G.t }; G.combat.stats = { shots: 0, hits: 0 };
+  G.feed = []; G.cam = 'chase'; G.flyby = null; ctl.cockpitLook = false;
   await spawn();
   await G.mode?.start?.();
   G.running = true; loading(false);
@@ -348,7 +349,7 @@ G.onDamaged = (e, amount, by) => {
   if (e.hp < 35 && !G.saidDamage) { audio.say('Warning. Airframe damage.', 'dmg', 20); G.saidDamage = true; }
 };
 G.onLaunch = (m) => {
-  if (m.owner.isPlayer) { feed(`Fox ${m.type === 'ir' ? 'Two' : 'Three'} — ${m.name}`, '#ffd27a'); audio.launch(); audio.say(m.type === 'ir' ? 'Fox two' : 'Fox three', 'fox', 2); }
+  if (m.owner.isPlayer) { feed(`Fox ${m.type === 'ir' ? 'Two' : 'Three'} — ${m.name}`, '#ffd27a'); audio.launch(); audio.say(m.type === 'ir' ? 'Fox two' : 'Fox three', 'fox', 2); G.fxs.shake = Math.max(G.fxs.shake, 0.42); }
   else if (m.target?.isPlayer) audio.say(m.type === 'ir' ? 'Missile launch. Heat seeker.' : 'Missile launch. Radar.', 'mlaunch', 4);
 };
 G.onExplosion = (p, s) => {
@@ -367,7 +368,12 @@ function playerInput(dt) {
 function handleEvents() {
   const P = G.player, fm = P.fm;
   for (const ev of ctl.take()) {
-    if (ev === 'pause') setPause(!G.paused);
+    if (ev === 'pause') {
+      // Chrome can deliver Escape after pointer-lock release; keep the unlock-pause.
+      // Guard by frames so a late hitch still swallows that leftover Escape.
+      if (G.paused && G.unlockPauseGuard > 0) continue;
+      setPause(!G.paused);
+    }
     if (ev === 'help') $('help').classList.toggle('hidden');
     if (ev === 'camera') {
       G.cam = { chase: 'cockpit', cockpit: 'orbit', orbit: 'flyby', flyby: 'chase' }[G.cam]; G.flyby = null;
@@ -392,6 +398,7 @@ function handleEvents() {
     if (ev === 'flares') { if (G.combat.dropCountermeasures(P)) audio.flare(); }
     if (ev === 'missile') firePlayerMissile();
   }
+  if (G.unlockPauseGuard > 0) G.unlockPauseGuard--;
 }
 function hostiles() { return G.ents.filter(e => e.alive && e.team !== 'blue'); }
 // T: lock the next radar contact (or a visual target close in) inside the scan cone, nearest to the nose first
@@ -532,7 +539,8 @@ function tick(dt) {
     if (G.lastMach < 1 && o.mach >= 1) { audio.sonicBoom(); feed('Supersonic', '#cfe8ff'); }
     G.lastMach = o.mach;
   } else { fx.black = Math.max(0, fx.black - dt * 0.6); fx.red = Math.max(0, fx.red - dt); }
-  if (trigFired) fx.shake = Math.max(fx.shake, 0.18);
+  if (trigFired) fx.shake = Math.max(fx.shake, 0.24);
+  if (P.alive && pin.ab > 0.2) fx.shake = Math.max(fx.shake, 0.05 + pin.ab * 0.06);
   fx.hit = Math.max(0, fx.hit - dt * 2.2);
   const sun = G.world.sun; sun.target.position.copy(fm.pos); sun.position.copy(fm.pos).addScaledVector(G.world.sunDir(), 700);
   placeCamera(dt, false);
@@ -603,12 +611,13 @@ function placeCamera(dt, snap) {
     if (ctl.lookYaw) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), -ctl.lookYaw).normalize();
     if (ctl.lookPitch) dir.y = clamp(dir.y + ctl.lookPitch, -0.95, 0.95), dir.normalize();
     const far = P.alive ? 1 : 3;
-    const want = p.clone().addScaledVector(dir, -L * 1.55 * far).add(new THREE.Vector3(0, L * 0.3 * far, 0));
+    const want = p.clone().addScaledVector(dir, -L * 1.38 * far).add(new THREE.Vector3(0, L * 0.28 * far, 0));
     if (fm.onGround) want.y = Math.max(want.y, G.world.ground(want.x, want.z) + 2.5);
     G.camPos.lerp(want, k);
     camera.position.copy(G.camPos); camera.up.set(0, 1, 0);
     camera.lookAt(p.clone().addScaledVector(dir, L * 3).add(new THREE.Vector3(0, L * 0.1, 0)));
-    camera.fov = 50 + clamp((fm.out.V - 250) * 0.04, 0, 10);
+    const ab = P.alive ? (P.jet.ctl.ab || 0) : 0;
+    camera.fov = 50 + clamp((fm.out.V - 250) * 0.045, 0, 11) + ab * 4.5;
     camera.near = 0.4;
   } else if (G.cam === 'cockpit') {
     const eye = P.jet.anchorWorld(P.man.anchors.eye).addScaledVector(u, 0.1);
@@ -653,16 +662,16 @@ function drawHUD() {
   const P = G.player, fm = P.fm, o = fm.out, { f } = fm.axes(), att = fm.attitude(), p = fm.pos;
   if (OPT.hud === 'off') { drawWarnings(g, W, H, P, fm, o, p); return; }
   g.save();
-  g.lineWidth = 1.6; g.strokeStyle = GREEN; g.fillStyle = GREEN; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 4;
-  g.font = '600 13px "Cascadia Mono", Consolas, monospace';
+  g.lineWidth = 2.15; g.strokeStyle = GREEN; g.fillStyle = GREEN; g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 6;
+  g.font = '700 15px "Cascadia Mono", Consolas, monospace';
   drawThreatCues(g, W, H, P, p);
   if (P.alive) {
     if (ctl.mouseAim && !G.bot && (G.cam === 'chase' || G.cam === 'cockpit')) {
       const a = proj(p.clone().addScaledVector(ctl.aimDir(), 2000));
-      if (a.ok) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(a.x, a.y, 13, 0, Math.PI * 2); g.stroke(); g.strokeStyle = GREEN; }
+      if (a.ok) { g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.4; g.beginPath(); g.arc(a.x, a.y, 15, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2.15; g.strokeStyle = GREEN; }
     }
     const n = proj(p.clone().addScaledVector(f, 2000));
-    if (n.ok && G.cam !== 'flyby') { g.beginPath(); g.moveTo(n.x - 14, n.y); g.lineTo(n.x - 5, n.y); g.lineTo(n.x, n.y + 5); g.lineTo(n.x + 5, n.y); g.lineTo(n.x + 14, n.y); g.stroke(); }
+    if (n.ok && G.cam !== 'flyby') { g.beginPath(); g.moveTo(n.x - 16, n.y); g.lineTo(n.x - 6, n.y); g.lineTo(n.x, n.y + 6); g.lineTo(n.x + 6, n.y); g.lineTo(n.x + 16, n.y); g.stroke(); }
     if (G.hitMark > 0 && n.ok) { g.strokeStyle = '#fff'; g.beginPath(); for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(n.x + sx * 8, n.y + sy * 8); g.lineTo(n.x + sx * 16, n.y + sy * 16); } g.stroke(); g.strokeStyle = GREEN; }
     if (o.V > 20 && G.cam !== 'flyby') {
       const v = proj(p.clone().addScaledVector(fm.vel.clone().normalize(), 2000));
@@ -684,8 +693,8 @@ function drawThreatCues(g, W, H, P, p) {
   for (const m of detectableThreats(P)) {
     const s = proj(m.p);
     if (s.ok && s.x > 0 && s.x < W && s.y > 0 && s.y < H) {
-      g.beginPath(); g.moveTo(s.x, s.y - 12); g.lineTo(s.x + 10, s.y + 7); g.lineTo(s.x - 10, s.y + 7); g.closePath(); g.stroke();
-      g.font = '600 11px Consolas, monospace'; g.fillText((m.p.distanceTo(p) / 1852).toFixed(1), s.x + 12, s.y + 4);
+      g.lineWidth = 2.6; g.beginPath(); g.moveTo(s.x, s.y - 15); g.lineTo(s.x + 13, s.y + 9); g.lineTo(s.x - 13, s.y + 9); g.closePath(); g.stroke();
+      g.font = '700 13px Consolas, monospace'; g.fillText((m.p.distanceTo(p) / 1852).toFixed(1), s.x + 15, s.y + 5);
     } else {
       _v.copy(m.p).applyMatrix4(camera.matrixWorldInverse);
       const a = Math.atan2(-_v.y, _v.x), ex = cx + Math.cos(a) * R, ey = cy + Math.sin(a) * R;
@@ -705,8 +714,8 @@ function drawThreatCues(g, W, H, P, p) {
 function drawCockpitHUD(g, W, H, P, fm, o, att, p) {
   const cx = W / 2, cy = H * 0.46, hw = Math.min(W, H) * 0.34;
   g.save();
-  g.strokeStyle = 'rgba(125,255,155,.18)'; g.strokeRect(cx - hw, cy - hw * 0.8, hw * 2, hw * 1.6);
-  g.strokeStyle = GREEN; g.fillStyle = GREEN; g.font = '12px Consolas, monospace';
+  g.strokeStyle = 'rgba(125,255,155,.28)'; g.strokeRect(cx - hw, cy - hw * 0.8, hw * 2, hw * 1.6);
+  g.strokeStyle = GREEN; g.fillStyle = GREEN; g.font = '700 13px Consolas, monospace';
   // speed tape (left) and altitude tape (right): scrolling ladders
   const kcas = o.V * KT * Math.sqrt(A.atm(p.y).sigma), alt = p.y * FT;
   const tape = (x, val, step, px, label, right) => {
@@ -744,7 +753,7 @@ function drawCockpitHUD(g, W, H, P, fm, o, att, p) {
 }
 
 function drawWarnings(g, W, H, P, fm, o, p) {
-  g.save(); g.textAlign = 'center'; g.font = '700 22px "Bahnschrift", sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 4;
+  g.save(); g.textAlign = 'center'; g.font = '800 28px "Bahnschrift", sans-serif'; g.shadowColor = '#000'; g.shadowBlur = 8;
   const inbound = detectableThreats(P);
   if (inbound.length && P.alive && (G.t * 3 % 1) < 0.6) { g.fillStyle = RED; g.fillText('MISSILE', W / 2, H * 0.3); }
   g.restore();
@@ -774,7 +783,7 @@ function drawTargets(g, W, H) {
   if (P.arm.sel === 'ir' && P.arm.ir.n > 0 && G.ir.dir) {
     const tgtP = G.ir.tgt ? G.ir.tgt.fm.pos : fm.pos.clone().addScaledVector(G.ir.dir, 3000);
     const s = proj(tgtP);
-    if (s.ok) { g.strokeStyle = G.ir.locked ? RED : 'rgba(125,255,155,.8)'; g.lineWidth = G.ir.locked ? 2.4 : 1.4; g.beginPath(); g.arc(s.x, s.y, G.ir.locked ? 20 : 28, 0, Math.PI * 2); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = GREEN; }
+    if (s.ok) { g.strokeStyle = G.ir.locked ? RED : 'rgba(125,255,155,.95)'; g.lineWidth = G.ir.locked ? 3.1 : 2.0; g.beginPath(); g.arc(s.x, s.y, G.ir.locked ? 24 : 32, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2.15; g.strokeStyle = GREEN; }
   }
   for (const e of G.ents) {
     if (e === P || !e.alive) continue;
@@ -786,19 +795,27 @@ function drawTargets(g, W, H) {
     g.strokeStyle = col; g.fillStyle = col;
     const onScreen = s.ok && s.x > 0 && s.x < W && s.y > 0 && s.y < H;
     if (onScreen) {
-      const r = e === G.ptarget ? 16 : 11;
+      const r = e === G.ptarget ? 20 : 13;
+      g.lineWidth = e === G.ptarget ? 2.8 : 2.1;
       g.beginPath();
       if (e.team === 'blue') { g.arc(s.x, s.y, r, 0, Math.PI * 2); }
-      else { g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); }
+      else if (e === G.ptarget) {
+        const b = r + 4, t = 8;
+        g.moveTo(s.x - b, s.y - b + t); g.lineTo(s.x - b, s.y - b); g.lineTo(s.x - b + t, s.y - b);
+        g.moveTo(s.x + b - t, s.y - b); g.lineTo(s.x + b, s.y - b); g.lineTo(s.x + b, s.y - b + t);
+        g.moveTo(s.x + b, s.y + b - t); g.lineTo(s.x + b, s.y + b); g.lineTo(s.x + b - t, s.y + b);
+        g.moveTo(s.x - b + t, s.y + b); g.lineTo(s.x - b, s.y + b); g.lineTo(s.x - b, s.y + b - t);
+      } else { g.moveTo(s.x, s.y - r); g.lineTo(s.x + r, s.y); g.lineTo(s.x, s.y + r); g.lineTo(s.x - r, s.y); g.closePath(); }
       g.stroke();
-      g.font = '11px Consolas, monospace';
-      g.fillText(`${(d / 1852).toFixed(1)}`, s.x + r + 4, s.y - 4);
-      if (e === G.ptarget || d < 3000) g.fillText(e.man.name.split(' ')[0], s.x + r + 4, s.y + 9);
+      g.font = '700 13px Consolas, monospace';
+      g.fillText(`${(d / 1852).toFixed(1)}`, s.x + r + 5, s.y - 4);
+      if (e === G.ptarget || d < 3000) g.fillText(e.man.name.split(' ')[0], s.x + r + 5, s.y + 12);
+      g.lineWidth = 2.15;
       // gun lead ring on the locked / nearest target inside 2 km
       if (P.arm.gun && d < 2000 && (e === G.ptarget || !G.ptarget)) {
         const tof = d / (P.arm.gun.v + fm.out.V * 0.3);
         const lead = proj(e.fm.pos.clone().addScaledVector(e.fm.vel.clone().sub(fm.vel.clone().multiplyScalar(0)), tof).add(new THREE.Vector3(0, 4.9 * tof * tof, 0)));
-        if (lead.ok) { g.beginPath(); g.arc(lead.x, lead.y, 9, 0, Math.PI * 2); g.moveTo(lead.x - 3, lead.y); g.lineTo(lead.x + 3, lead.y); g.stroke(); }
+        if (lead.ok) { g.lineWidth = 2.4; g.beginPath(); g.arc(lead.x, lead.y, 11, 0, Math.PI * 2); g.moveTo(lead.x - 4, lead.y); g.lineTo(lead.x + 4, lead.y); g.stroke(); g.lineWidth = 2.15; }
       }
       if (e.hitFlash > 0) { g.fillStyle = '#fff'; g.fillText('HIT', s.x - 9, s.y - r - 6); }
     } else if (e.team !== 'blue' && (e === G.ptarget || d < 20000)) {
@@ -816,8 +833,8 @@ function drawTargets(g, W, H) {
     const vc = -t.fm.vel.clone().sub(fm.vel).dot(los);
     const rs = missileSpec('rdr', P.arm.rdr.name);
     const inRng = P.arm.sel === 'rdr' ? d > rs.rmin && d < rs.rmax * 0.75 : d < MISSILE.ir.rmax * 0.8 && d > 300;
-    g.fillStyle = RED; g.font = '600 12px Consolas, monospace';
-    g.fillText(`TGT ${t.man.name.split(' ')[0]}  ${(d / 1852).toFixed(1)} NM  Vc ${Math.round(vc * KT)}  ${inRng ? 'IN RNG' : ''}`, W / 2 - 150, H * 0.5 + 110);
+    g.fillStyle = RED; g.font = '700 15px Consolas, monospace';
+    g.fillText(`TGT ${t.man.name.split(' ')[0]}  ${(d / 1852).toFixed(1)} NM  Vc ${Math.round(vc * KT)}  ${inRng ? 'IN RNG' : ''}`, W / 2 - 170, H * 0.5 + 118);
   }
   g.fillStyle = GREEN; g.strokeStyle = GREEN;
 }
@@ -828,14 +845,16 @@ function drawInstruments(g, W, H, P, fm, o, att, p) {
   const full = OPT.hud === 'full' && G.cam !== 'flyby';      // flyby is a cinematic view: minimal HUD
   if (G.cam !== 'cockpit' && full) {
     const bx = W * 0.5 - 330, by = H * 0.5 - 22;
-    g.strokeRect(bx, by, 96, 40); g.font = '600 22px Consolas, monospace'; g.fillText(Math.round(kcas).toString().padStart(4, ' '), bx + 12, by + 28);
-    g.font = '12px Consolas, monospace'; g.fillText('KCAS', bx + 2, by - 6); g.fillText('M ' + o.mach.toFixed(2), bx + 2, by + 58);
-    g.fillText('GS ' + Math.round(new THREE.Vector3(fm.vel.x, 0, fm.vel.z).length() * KT), bx + 2, by + 74);
-    const ax = W * 0.5 + 234;
-    g.strokeRect(ax, by, 106, 40); g.font = '600 22px Consolas, monospace'; g.fillText(Math.round(p.y * FT).toLocaleString().padStart(6, ' '), ax + 6, by + 28);
-    g.font = '12px Consolas, monospace'; g.fillText('ALT FT', ax + 2, by - 6);
-    if (agl < 1500) g.fillText('R ' + Math.max(0, Math.round(agl * FT)).toLocaleString(), ax + 2, by + 58);
-    g.fillText('VS ' + Math.round(fm.vel.y * FT * 60).toLocaleString(), ax + 2, by + 74);
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(bx, by, 104, 44); g.fillStyle = GREEN;
+    g.strokeRect(bx, by, 104, 44); g.font = '700 24px Consolas, monospace'; g.fillText(Math.round(kcas).toString().padStart(4, ' '), bx + 14, by + 30);
+    g.font = '700 13px Consolas, monospace'; g.fillText('KCAS', bx + 2, by - 7); g.fillText('M ' + o.mach.toFixed(2), bx + 2, by + 62);
+    g.fillText('GS ' + Math.round(new THREE.Vector3(fm.vel.x, 0, fm.vel.z).length() * KT), bx + 2, by + 78);
+    const ax = W * 0.5 + 226;
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(ax, by, 118, 44); g.fillStyle = GREEN;
+    g.strokeRect(ax, by, 118, 44); g.font = '700 24px Consolas, monospace'; g.fillText(Math.round(p.y * FT).toLocaleString().padStart(6, ' '), ax + 8, by + 30);
+    g.font = '700 13px Consolas, monospace'; g.fillText('ALT FT', ax + 2, by - 7);
+    if (agl < 1500) g.fillText('R ' + Math.max(0, Math.round(agl * FT)).toLocaleString(), ax + 2, by + 62);
+    g.fillText('VS ' + Math.round(fm.vel.y * FT * 60).toLocaleString(), ax + 2, by + 78);
   }
   // heading tape
   const hd = ((att.heading * R2D) + 360) % 360;
@@ -844,22 +863,22 @@ function drawInstruments(g, W, H, P, fm, o, att, p) {
   for (let d = Math.floor(hd / 5) * 5 - 30; d <= hd + 30; d += 5) {
     const x = W / 2 + (d - hd) * 5.2; const dd = (d + 360) % 360;
     g.beginPath(); g.moveTo(x, 44); g.lineTo(x, dd % 10 === 0 ? 34 : 39); g.stroke();
-    if (dd % 10 === 0) { g.font = '11px Consolas, monospace'; g.fillText(String(dd / 10).padStart(2, '0'), x - 7, 30); }
+    if (dd % 10 === 0) { g.font = '700 13px Consolas, monospace'; g.fillText(String(dd / 10).padStart(2, '0'), x - 8, 30); }
   }
   g.restore();
-  g.beginPath(); g.moveTo(W / 2, 46); g.lineTo(W / 2 - 6, 56); g.lineTo(W / 2 + 6, 56); g.closePath(); g.fill();
-  g.font = '600 13px Consolas, monospace'; g.fillText(String(Math.round(hd) % 360).padStart(3, '0'), W / 2 - 13, 72);
+  g.beginPath(); g.moveTo(W / 2, 46); g.lineTo(W / 2 - 7, 57); g.lineTo(W / 2 + 7, 57); g.closePath(); g.fill();
+  g.font = '700 15px Consolas, monospace'; g.fillText(String(Math.round(hd) % 360).padStart(3, '0'), W / 2 - 15, 74);
   // lower-left: throttle, G, AoA, status, health
   const lx = 24, ly = H - 190;
   g.strokeRect(lx, ly, 16, 140);
   const thr = ctl.throttle / 1.2;
   g.fillStyle = ctl.throttle > 1 ? AMBER : GREEN; g.fillRect(lx + 2, ly + 138 - thr * 136, 12, thr * 136);
   g.strokeStyle = AMBER; g.beginPath(); g.moveTo(lx - 4, ly + 140 - 140 / 1.2); g.lineTo(lx + 20, ly + 140 - 140 / 1.2); g.stroke(); g.strokeStyle = GREEN;
-  g.fillStyle = GREEN; g.font = '600 13px Consolas, monospace';
+  g.fillStyle = GREEN; g.font = '700 14px Consolas, monospace';
   g.fillText(ctl.throttle > 1 ? 'AB ' + Math.round((ctl.throttle - 1) / 0.2 * 100) + '%' : Math.round(ctl.throttle * 100) + '%', lx + 26, ly + 136);
   const gcol = o.nz > fm.gmax * 0.95 ? RED : o.nz > fm.gmax * 0.8 ? AMBER : GREEN;
-  g.fillStyle = gcol; g.font = '600 20px Consolas, monospace'; g.fillText(o.nz.toFixed(1) + 'G', lx + 26, ly + 22);
-  g.fillStyle = GREEN; g.font = '12px Consolas, monospace'; g.fillText('MAX ' + G.maxG.toFixed(1), lx + 26, ly + 40);
+  g.fillStyle = gcol; g.font = '700 22px Consolas, monospace'; g.fillText(o.nz.toFixed(1) + 'G', lx + 26, ly + 22);
+  g.fillStyle = GREEN; g.font = '700 13px Consolas, monospace'; g.fillText('MAX ' + G.maxG.toFixed(1), lx + 26, ly + 40);
   g.fillText('AOA ' + (o.alpha * R2D).toFixed(1) + '°', lx + 26, ly + 60);
   const lights = [
     ['GEAR', P.jet.gearT > 0.98 ? 'DN' : P.jet.gearT < 0.02 ? 'UP' : '··', P.jet.gearT > 0.98 ? GREEN : P.jet.gearT < 0.02 ? 'rgba(125,255,155,.45)' : AMBER],
@@ -878,18 +897,19 @@ function drawInstruments(g, W, H, P, fm, o, att, p) {
   g.strokeStyle = GREEN; g.fillStyle = GREEN;
   }
   // weapons panel (above the minimap)
-  const wx = W - 212, wy = H - 312;
+  const mini = Math.round(Math.min(190, Math.max(128, Math.min(W, H) * 0.2)));
+  const wx = W - 212, wy = H - mini - 122;
   const arm = P.arm, rows = [];
   if (!peaceful) {
   if (arm.gun) rows.push([`GUN  ${arm.gun.ammo}`, false]);
   rows.push([`${arm.ir.name.padEnd(8)} ${arm.ir.n}`, arm.sel === 'ir'], [`${arm.rdr.name.padEnd(8)} ${arm.rdr.n}`, arm.sel === 'rdr'], [`FLARE ${arm.flares}`, false]);
-  g.font = '600 13px Consolas, monospace';
-  rows.forEach(([t, sel], i) => { g.fillStyle = sel ? AMBER : GREEN; g.fillText((sel ? '▶ ' : '  ') + t, wx, wy + i * 17); });
-  if (arm.sel === 'ir' && G.ir.tgt) { g.fillStyle = G.ir.locked ? RED : AMBER; g.fillText(G.ir.locked ? 'IR LOCK' : 'SEEKING…', wx + 2, wy + rows.length * 17 + 4); }
+  g.font = '700 14px Consolas, monospace';
+  rows.forEach(([t, sel], i) => { g.fillStyle = sel ? AMBER : GREEN; g.fillText((sel ? '▶ ' : '  ') + t, wx, wy + i * 18); });
+  if (arm.sel === 'ir' && G.ir.tgt) { g.fillStyle = G.ir.locked ? RED : AMBER; g.fillText(G.ir.locked ? 'IR LOCK' : 'SEEKING…', wx + 2, wy + rows.length * 18 + 4); }
   }
   if (ctl.hold) { g.fillStyle = CYAN; g.font = '600 13px Consolas, monospace'; g.fillText(`HOLD ${Math.round(ctl.hold.alt * FT).toLocaleString()} FT  HDG ${String(Math.round(((ctl.hold.hdg * R2D) + 360) % 360)).padStart(3, '0')}`, lx, ly - 14); }
   // warnings
-  g.textAlign = 'center'; g.font = '700 22px "Bahnschrift", sans-serif';
+  g.textAlign = 'center'; g.font = '800 28px "Bahnschrift", "Segoe UI", sans-serif';
   const blink = (G.t * 3 % 1) < 0.6;
   const tti = !fm.onGround && fm.vel.y < -5 ? agl / -fm.vel.y : 99;
   const warn = [];
@@ -904,12 +924,12 @@ function drawInstruments(g, W, H, P, fm, o, att, p) {
   if (warn.some(w => w[0] === 'STALL') && !G.bot) audio.say('Stall', 'stall', 6);
   g.textAlign = 'left';
   // kill feed + wave status
-  g.font = '600 13px "Bahnschrift", sans-serif';
-  G.feed.forEach((f, i) => { g.globalAlpha = Math.min(1, f.t); g.fillStyle = f.col; g.fillText(f.msg, 24, 104 + i * 20); }); g.globalAlpha = 1;
+  g.font = '700 15px "Bahnschrift", sans-serif';
+  G.feed.forEach((f, i) => { g.globalAlpha = Math.min(1, f.t); g.fillStyle = f.col; g.fillText(f.msg, 24, 108 + i * 22); }); g.globalAlpha = 1;
   if (S.mode === 'dogfight') {
     const red = G.ents.filter(e => e.team === 'red' && e.alive).length;
-    g.fillStyle = AMBER; g.font = '600 13px Consolas, monospace';
-    g.fillText(G.waveState === 'pending' ? 'TAKE OFF — BANDITS SCRAMBLE AT 400 m AGL' : `WAVE ${G.wave}  BANDITS ${red}  KILLS ${G.score.kills}  ·  ${G.diff.name.toUpperCase()}`, 24, 82);
+    g.fillStyle = AMBER; g.font = '700 15px Consolas, monospace';
+    g.fillText(G.waveState === 'pending' ? 'TAKE OFF — BANDITS SCRAMBLE AT 400 m AGL' : `WAVE ${G.wave}  BANDITS ${red}  KILLS ${G.score.kills}  ·  ${G.diff.name.toUpperCase()}`, 24, 84);
   }
   if (!full) return;
   // radar sector scope and RWR (top right)
@@ -921,7 +941,7 @@ function drawInstruments(g, W, H, P, fm, o, att, p) {
   g.fillStyle = GREEN;
   // minimap
   if (G.minimap?.complete) {
-    const sz = 190, mx = W - sz - 22, my = H - sz - 22, ms = G.world.size;
+    const sz = Math.round(Math.min(190, Math.max(128, Math.min(W, H) * 0.2))), mx = W - sz - 22, my = H - sz - 22, ms = G.world.size;
     g.shadowBlur = 0; g.globalAlpha = 0.9; g.drawImage(G.minimap, mx, my, sz, sz); g.globalAlpha = 1;
     g.strokeStyle = 'rgba(125,255,155,.6)'; g.strokeRect(mx, my, sz, sz);
     const toM = (x, z) => [mx + (x / ms + 0.5) * sz, my + (z / ms + 0.5) * sz];
@@ -1089,7 +1109,8 @@ const audio = {
 function setPause(on) {
   if (!G.running || G.crashT) return;
   G.paused = on; $('pause').classList.toggle('hidden', !on);
-  if (on) document.exitPointerLock?.(); else canvas.requestPointerLock?.();
+  if (on) { document.exitPointerLock?.(); $('clickme').classList.add('hidden'); }
+  else { G.unlockPauseGuard = 0; canvas.requestPointerLock?.(); }
   audio.ctx?.[on ? 'suspend' : 'resume']();
 }
 function toMenu() {
@@ -1120,7 +1141,24 @@ document.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { OPT.clou
 document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { OPT.quality = b.dataset.q; saveOpt(); syncOpts(); });
 syncOpts();
 $('go').onclick = () => startSortie();
-document.addEventListener('pointerlockchange', () => $('clickme').classList.toggle('hidden', !!document.pointerLockElement || !G.running || G.paused || !!G.crashT || !!G.bot));
+function quickPlay() {
+  Object.assign(S, { mode: 'dogfight', jet: 'f16', livery: 'service', map: 'mesa', spawn: 'air', stores: 1,
+                     enemy: 'random', count: 2, wing: 0, diff: 'regular', tod: 'dusk', start: 'merge' });
+  startSortie();
+}
+$('quick').onclick = () => quickPlay();
+document.addEventListener('pointerlockchange', () => {
+  const locked = !!document.pointerLockElement;
+  // Chrome swallows the first Escape while the pointer is locked; treat unlock as pause.
+  if (!locked && G.running && !G.paused && !G.crashT && !G.bot && !G.modeOver
+      && $('result').classList.contains('hidden') && $('crash').classList.contains('hidden')) {
+    ctl.events = ctl.events.filter(e => e !== 'pause');
+    G.unlockPauseGuard = 8;
+    setPause(true);
+  }
+  $('clickme').classList.toggle('hidden', locked || !G.running || G.paused || !!G.crashT || !!G.bot);
+});
+if (Q.get('quick')) queueMicrotask(() => quickPlay());
 
 // ------------------------------------------------------------------ main loop
 const clock = new THREE.Clock();
@@ -1128,6 +1166,7 @@ let frames = 0;
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0; }
+  if (G.bot) $('clickme').classList.add('hidden');
   if (G.running) {
     tick(dt);
     const f = G.fxs;

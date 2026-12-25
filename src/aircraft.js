@@ -58,12 +58,15 @@ export class Jet {
         const m = m0.clone();
         const n = m0.name || '';
         if (n === 'paint' && this.scheme) applyPaint(m, this.scheme, this);
+        if (n === 'paint' || n === 'paint_dark' || n === 'paint_accent') {
+          m.envMapIntensity = 1.28; m.roughness = Math.min(m.roughness ?? 0.55, 0.46); m.metalness = Math.max(m.metalness ?? 0.08, 0.12);
+        }
         if (n === 'canopy' || n === 'hud') {
           m.transparent = true; m.depthWrite = false; m.envMapIntensity = 1.6; m.roughness = 0.04;
           m.opacity = n === 'canopy' ? Math.max(0.22, m.opacity) : 0.06;
           if (n === 'hud') { m.emissiveIntensity = 0; m.color.set(0x335544); }
         }
-        if (n === 'glow_ab') { m.emissiveIntensity = 0.3; this.glow.push(m); }
+        if (n === 'glow_ab') { m.emissiveIntensity = 0.45; this.glow.push(m); }
         if (n.startsWith('light_')) { m.emissiveIntensity = 4; this.lights.push(m); }
         if (n === 'nozzle_hot' || n === 'nozzle') { m.metalness = 0.85; m.roughness = 0.38; }
         mats.set(m0, m);
@@ -142,13 +145,13 @@ export class Jet {
     }
     // afterburner glow + flame
     const heat = clamp(c.throttle * 0.35 + c.ab * 0.9, 0, 1.3);
-    for (const m of this.glow) m.emissiveIntensity = 0.15 + heat * 6;
+    for (const m of this.glow) m.emissiveIntensity = 0.2 + heat * 8.5;
     for (const f of this.flames) {
       f.material.uniforms.uAB.value += (c.ab - f.material.uniforms.uAB.value) * Math.min(1, dt * 6);
       f.material.uniforms.uThr.value = c.throttle;
       f.material.uniforms.uTime.value = this.time;
       const a = f.material.uniforms.uAB.value;
-      f.scale.z = f.userData.r * (2.2 + 9 * a + 1.5 * c.throttle) * (1 + 0.04 * Math.sin(this.time * 47));
+      f.scale.z = f.userData.r * (2.6 + 12.5 * a + 1.8 * c.throttle) * (1 + 0.05 * Math.sin(this.time * 47));
       f.visible = a > 0.02 || c.throttle > 0.7;
     }
     const strobe = (this.time % 1.4) < 0.08;
@@ -177,13 +180,13 @@ void main(){
   #include <logdepthbuf_fragment>
   float z = clamp(vZ, 0.0, 1.0);
   float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.4);
-  float diamonds = 0.55 + 0.45 * smoothstep(0.55, 1.0, sin(z * 31.0 - uTime * 2.0) * (1.0 - z));
-  float fade = pow(1.0 - z, 1.6);
-  vec3 core = vec3(0.75, 0.85, 1.0), mid = vec3(1.0, 0.55, 0.18), tip = vec3(0.9, 0.25, 0.05);
-  vec3 col = mix(core, mid, smoothstep(0.05, 0.4, z)); col = mix(col, tip, smoothstep(0.45, 1.0, z));
-  float ab = uAB; float dry = 0.10 * smoothstep(0.7, 1.0, uThr) * (1.0 - ab);
-  float a = (ab * (uInner > 0.5 ? 1.1 : 0.55) * diamonds + dry) * fade * edge;
-  gl_FragColor = vec4(col * a * 2.2, a);
+  float diamonds = 0.5 + 0.5 * smoothstep(0.5, 1.0, sin(z * 34.0 - uTime * 3.0) * (1.0 - z));
+  float fade = pow(1.0 - z, 1.45);
+  vec3 core = vec3(0.82, 0.92, 1.0), mid = vec3(1.0, 0.58, 0.16), tip = vec3(1.0, 0.28, 0.04);
+  vec3 col = mix(core, mid, smoothstep(0.04, 0.38, z)); col = mix(col, tip, smoothstep(0.42, 1.0, z));
+  float ab = uAB; float dry = 0.12 * smoothstep(0.7, 1.0, uThr) * (1.0 - ab);
+  float a = (ab * (uInner > 0.5 ? 1.35 : 0.72) * diamonds + dry) * fade * edge;
+  gl_FragColor = vec4(col * a * 2.8, a);
 }`;
 function makeFlame(r) {
   const g = new THREE.Group();
